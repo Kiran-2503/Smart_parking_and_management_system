@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Owner Dashboard — SmartPark</title>
+    <link rel="stylesheet" href="css/app.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/api.js" defer></script>
+    <script src="js/owner-dashboard.js" defer></script>
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="owner-dashboard.html" class="brand">
+                <span class="brand-mark"><i data-lucide="square-parking" size="18"></i></span>
+                <span>SmartPark Owner</span>
+            </a>
+            <nav class="nav-links" aria-label="Primary">
+                <a href="owner-dashboard.html" class="active">Dashboard</a>
+                <a href="owner-facility.html">Add Facility</a>
+                <a href="discover.html">Public Discovery</a>
+            </nav>
+            <div class="nav-actions">
+                <span id="owner-badge" class="badge">Loading...</span>
+                <button id="logout-btn" type="button" class="btn btn-outline">
+                    <i data-lucide="log-out" size="16"></i>
+                    <span>Sign Out</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="hero-card" style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;">
+            <div>
+                <h1 id="owner-welcome">Owner Portal</h1>
+                <p class="subtitle">Manage your parking facilities, approval submissions, buildings, floors, and sections.</p>
+            </div>
+            <a href="owner-facility.html" class="btn btn-primary">
+                <i data-lucide="plus" size="16"></i>
+                <span>Add New Facility</span>
+            </a>
+        </section>
+
+        <section id="owner-stats" class="grid-3" style="margin-bottom:24px;">
+            <div class="card"><div class="stat-label">Total Facilities</div><div id="stat-total" class="stat-value">-</div></div>
+            <div class="card"><div class="stat-label">Approved</div><div id="stat-approved" class="stat-value" style="color:var(--accent);">-</div></div>
+            <div class="card"><div class="stat-label">Pending Review</div><div id="stat-pending" class="stat-value" style="color:var(--amber);">-</div></div>
+            <div class="card"><div class="stat-label">Rejected</div><div id="stat-rejected" class="stat-value" style="color:var(--red);">-</div></div>
+            <div class="card"><div class="stat-label">Changes Requested</div><div id="stat-changes" class="stat-value" style="color:var(--amber);">-</div></div>
+            <div class="card"><div class="stat-label">Suspended</div><div id="stat-suspended" class="stat-value">-</div></div>
+        </section>
+
+        <section>
+            <h2 style="margin:0 0 14px;font-size:1.25rem;">Your Parking Facilities</h2>
+            <div id="owner-facilities-list" class="facility-list">
+                <div class="loading-state">Loading your facilities...</div>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

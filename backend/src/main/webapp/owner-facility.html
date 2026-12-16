@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Facility — SmartPark Owner</title>
+    <link rel="stylesheet" href="css/app.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/api.js" defer></script>
+    <script src="js/owner-facility.js" defer></script>
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="owner-dashboard.html" class="brand">
+                <span class="brand-mark"><i data-lucide="square-parking" size="18"></i></span>
+                <span>SmartPark Owner</span>
+            </a>
+            <nav class="nav-links" aria-label="Primary">
+                <a href="owner-dashboard.html">Dashboard</a>
+                <a href="owner-facility.html" class="active">Manage Facility</a>
+            </nav>
+            <div class="nav-actions">
+                <a href="owner-dashboard.html" class="btn btn-outline">Back to Dashboard</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div id="auth-guard-msg"></div>
+
+        <section id="facility-form-section" class="card" style="margin-bottom:24px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
+                <div>
+                    <h1 id="form-heading" style="margin:0;font-size:1.45rem;">Register Parking Facility</h1>
+                    <p class="subtitle">Submitted facilities start as PENDING until reviewed by an administrator.</p>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <span id="status-badge" class="badge" style="display:none;"></span>
+                    <button id="resubmit-btn" type="button" class="btn btn-outline" style="display:none;">Resubmit for Approval</button>
+                </div>
+            </div>
+
+            <form id="facility-form" class="grid-2">
+                <div>
+                    <label for="fac-name" style="display:block;font-weight:600;margin-bottom:6px;">Facility Name *</label>
+                    <input id="fac-name" class="input" style="width:100%;" type="text" required minlength="2">
+                </div>
+                <div>
+                    <label for="fac-locality" style="display:block;font-weight:600;margin-bottom:6px;">Locality</label>
+                    <input id="fac-locality" class="input" style="width:100%;" type="text">
+                </div>
+                <div style="grid-column:1 / -1;">
+                    <label for="fac-address" style="display:block;font-weight:600;margin-bottom:6px;">Address *</label>
+                    <input id="fac-address" class="input" style="width:100%;" type="text" required minlength="3">
+                </div>
+                <div style="grid-column:1 / -1;">
+                    <label for="fac-description" style="display:block;font-weight:600;margin-bottom:6px;">Description</label>
+                    <input id="fac-description" class="input" style="width:100%;" type="text">
+                </div>
+                <div>
+                    <label for="fac-lat" style="display:block;font-weight:600;margin-bottom:6px;">Latitude</label>
+                    <input id="fac-lat" class="input" style="width:100%;" type="number" step="0.000001" min="-90" max="90">
+                </div>
+                <div>
+                    <label for="fac-lng" style="display:block;font-weight:600;margin-bottom:6px;">Longitude</label>
+                    <input id="fac-lng" class="input" style="width:100%;" type="number" step="0.000001" min="-180" max="180">
+                </div>
+                <div style="grid-column:1 / -1;">
+                    <label class="filter-check">
+                        <input id="fac-24h" type="checkbox">
+                        <span>Open 24 Hours</span>
+                    </label>
+                </div>
+                <div style="grid-column:1 / -1;display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+                    <button id="save-facility-btn" type="submit" class="btn btn-primary">Save Facility</button>
+                    <span id="form-feedback" class="subtitle" role="status" aria-live="polite"></span>
+                </div>
+            </form>
+        </section>
+
+        <section id="structure-section" class="card" style="display:none;">
+            <h2 style="margin-top:0;font-size:1.25rem;">Buildings, Floors &amp; Sections</h2>
+            <p class="subtitle" style="margin-bottom:18px;">Organize this facility's physical structure before configuring 3D parking slots.</p>
+
+            <form id="add-building-form" class="search-bar" style="margin-top:0;margin-bottom:20px;">
+                <input id="new-building-name" class="input" type="text" placeholder="New building name (e.g., Main Tower)" required>
+                <button type="submit" class="btn btn-primary">Add Building</button>
+            </form>
+
+            <div id="structure-tree" class="facility-list">
+                <div class="loading-state">Loading buildings...</div>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

@@ -7,12 +7,17 @@
         return idx > 0 ? path.substring(0, idx) : "";
     }
 
-    async function getJson(relativePath, accessToken) {
+    async function requestJson(method, relativePath, accessToken, bodyObj) {
         const headers = {};
         if (accessToken) {
             headers["Authorization"] = "Bearer " + accessToken;
         }
-        const res = await fetch(getBasePath() + relativePath, { headers: headers });
+        const options = { method: method, headers: headers };
+        if (bodyObj !== undefined) {
+            headers["Content-Type"] = "application/json";
+            options.body = JSON.stringify(bodyObj);
+        }
+        const res = await fetch(getBasePath() + relativePath, options);
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
             const err = new Error(data.error || ("Request failed with HTTP " + res.status));
@@ -22,7 +27,16 @@
         return data;
     }
 
+    async function getJson(relativePath, accessToken) {
+        return requestJson("GET", relativePath, accessToken);
+    }
+
+    let cachedSupabaseClient = null;
+
     async function getSupabaseClient() {
+        if (cachedSupabaseClient) {
+            return cachedSupabaseClient;
+        }
         if (!window.supabase || typeof window.supabase.createClient !== "function") {
             throw new Error("Supabase client library failed to load.");
         }
@@ -30,7 +44,8 @@
         if (!cfg.configured || !cfg.supabaseUrl || !cfg.supabaseAnonKey) {
             throw new Error("Authentication service is not configured.");
         }
-        return window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+        cachedSupabaseClient = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+        return cachedSupabaseClient;
     }
 
     async function getCurrentSessionUser() {
@@ -43,7 +58,15 @@
             const profile = await getJson("/api/auth/me", data.session.access_token);
             return { client: client, session: data.session, profile: profile };
         } catch (err) {
-            if (err.status === 401 || err.status === 403) {
+            if (err.status === 401) {
+                const refreshed = await client.auth.refreshSession();
+                if (refreshed.data && refreshed.data.session && refreshed.data.session.access_token) {
+                    const profile = await getJson("/api/auth/me", refreshed.data.session.access_token);
+                    return { client: client, session: refreshed.data.session, profile: profile };
+                }
+                return null;
+            }
+            if (err.status === 403) {
                 return null;
             }
             throw err;
@@ -78,6 +101,97 @@
 
         getFloorLayout(floorId) {
             return getJson("/api/floors/" + encodeURIComponent(floorId) + "/layout");
+        },
+
+        // Owner APIs
+        getOwnerDashboard(token) {
+            return getJson("/api/owner/dashboard", token);
+        },
+        getOwnerFacility(token, id) {
+            return getJson("/api/owner/facilities/" + encodeURIComponent(id), token);
+        },
+        createOwnerFacility(token, payload) {
+            return requestJson("POST", "/api/owner/facilities", token, payload);
+        },
+        updateOwnerFacility(token, id, payload) {
+            return requestJson("PUT", "/api/owner/facilities/" + encodeURIComponent(id), token, payload);
+        },
+        resubmitOwnerFacility(token, id) {
+            return requestJson("POST", "/api/owner/facilities/" + encodeURIComponent(id) + "/resubmit", token);
+        },
+        deleteOwnerFacility(token, id) {
+            return requestJson("DELETE", "/api/owner/facilities/" + encodeURIComponent(id), token);
+        },
+        listOwnerBuildings(token, facilityId) {
+            return getJson("/api/owner/facilities/" + encodeURIComponent(facilityId) + "/buildings", token);
+        },
+        createOwnerBuilding(token, facilityId, payload) {
+            return requestJson("POST", "/api/owner/facilities/" + encodeURIComponent(facilityId) + "/buildings", token, payload);
+        },
+        deleteOwnerBuilding(token, buildingId) {
+            return requestJson("DELETE", "/api/owner/buildings/" + encodeURIComponent(buildingId), token);
+        },
+        listOwnerFloors(token, buildingId) {
+            return getJson("/api/owner/buildings/" + encodeURIComponent(buildingId) + "/floors", token);
+        },
+        createOwnerFloor(token, buildingId, payload) {
+            return requestJson("POST", "/api/owner/buildings/" + encodeURIComponent(buildingId) + "/floors", token, payload);
+        },
+        deleteOwnerFloor(token, floorId) {
+            return requestJson("DELETE", "/api/owner/floors/" + encodeURIComponent(floorId), token);
+        },
+        listOwnerSections(token, floorId) {
+            return getJson("/api/owner/floors/" + encodeURIComponent(floorId) + "/sections", token);
+        },
+        createOwnerSection(token, floorId, payload) {
+            return requestJson("POST", "/api/owner/floors/" + encodeURIComponent(floorId) + "/sections", token, payload);
+        },
+        deleteOwnerSection(token, sectionId) {
+            return requestJson("DELETE", "/api/owner/sections/" + encodeURIComponent(sectionId), token);
+        },
+
+        async applyRoleNavigation() {
+            const brandEl = document.querySelector(".site-header .brand");
+            const navLinksEl = document.querySelector(".site-header .nav-links");
+            if (!brandEl && !navLinksEl) {
+                return;
+            }
+            try {
+                const authState = await getCurrentSessionUser();
+                if (!authState || !authState.profile) {
+                    if (brandEl) brandEl.setAttribute("href", "discover.html");
+                    return;
+                }
+                const role = (authState.profile.role || "").toLowerCase();
+                const dashboardUrl = (role === "owner" || role === "admin")
+                    ? "owner-dashboard.html"
+                    : "customer-dashboard.html";
+
+                if (brandEl) {
+                    brandEl.setAttribute("href", dashboardUrl);
+                }
+
+                if (navLinksEl && (role === "owner" || role === "admin")) {
+                    const custLink = navLinksEl.querySelector('a[href="customer-dashboard.html"]');
+                    if (custLink) {
+                        custLink.setAttribute("href", "owner-dashboard.html");
+                        custLink.textContent = "Owner Dashboard";
+                    } else if (!navLinksEl.querySelector('a[href="owner-dashboard.html"]')) {
+                        const ownerLink = document.createElement("a");
+                        ownerLink.href = "owner-dashboard.html";
+                        ownerLink.textContent = "Owner Dashboard";
+                        navLinksEl.prepend(ownerLink);
+                    }
+                }
+            } catch (err) {
+                // Keep default links if session check fails on public pages
+            }
         }
     };
+
+    document.addEventListener("DOMContentLoaded", function () {
+        if (window.SmartParkApi) {
+            window.SmartParkApi.applyRoleNavigation();
+        }
+    });
 })();
