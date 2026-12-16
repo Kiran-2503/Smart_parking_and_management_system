@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Parking Explorer — SmartPark</title>
+    <link rel="stylesheet" href="css/explorer.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="js/api.js" defer></script>
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+        }
+    }
+    </script>
+    <script type="module" src="js/three-explorer.js"></script>
+</head>
+<body class="explorer-body">
+    <header class="exp-header">
+        <div class="exp-brand-group">
+            <a id="back-to-facility" href="discover.html" class="exp-back-link">
+                <i data-lucide="arrow-left" size="16"></i>
+                <span>Facility</span>
+            </a>
+            <div class="exp-title-block">
+                <h1 id="exp-facility-name">3D Parking Explorer</h1>
+                <p id="exp-view-subtitle" class="exp-subtitle">Loading facility layout...</p>
+            </div>
+        </div>
+
+        <div class="exp-toolbar">
+            <select id="building-select" class="exp-select" aria-label="Select building"></select>
+            <button id="mode-overview-btn" type="button" class="exp-btn">
+                <i data-lucide="building-2" size="15"></i>
+                <span>Building Overview</span>
+            </button>
+            <button id="mode-floor-btn" type="button" class="exp-btn active">
+                <i data-lucide="layers" size="15"></i>
+                <span>Floor View</span>
+            </button>
+            <button id="reset-camera-btn" type="button" class="exp-btn">
+                <i data-lucide="rotate-ccw" size="15"></i>
+                <span>Reset Camera</span>
+            </button>
+            <button id="toggle-2d-btn" type="button" class="exp-btn">
+                <i data-lucide="grid" size="15"></i>
+                <span>2D Fallback</span>
+            </button>
+        </div>
+    </header>
+
+    <div class="exp-workspace">
+        <aside class="exp-sidebar">
+            <div>
+                <h2 class="exp-section-label">Floors</h2>
+                <div id="floor-list" class="floor-list">
+                    <span class="exp-subtitle">Loading floors...</span>
+                </div>
+            </div>
+
+            <div>
+                <h2 class="exp-section-label">Slot Status Legend</h2>
+                <div class="legend-list">
+                    <div class="legend-item">
+                        <span class="legend-swatch" style="background: var(--exp-accent);"></span>
+                        <span>Available</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-swatch" style="background: var(--exp-red);"></span>
+                        <span>Occupied</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-swatch" style="background: var(--exp-amber);"></span>
+                        <span>Reserved</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-swatch" style="background: var(--exp-grey);"></span>
+                        <span>Maintenance</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-swatch" style="background: var(--exp-dark-grey);"></span>
+                        <span>Out of Service</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <main class="exp-viewport">
+            <canvas id="three-canvas"></canvas>
+            <div id="fallback-2d" class="fallback-2d hidden" aria-label="2D floor fallback"></div>
+            <div id="exp-overlay" class="exp-overlay-msg">
+                <p id="exp-overlay-text">Initializing 3D environment...</p>
+            </div>
+        </main>
+
+        <aside class="exp-panel-right">
+            <div>
+                <h2 class="exp-section-label">Selected Slot</h2>
+                <div id="slot-detail-panel" class="slot-detail-card">
+                    <p class="exp-subtitle" style="margin:0;">
+                        Select a floor from the building overview or click any parking slot in the 3D view to inspect its details.
+                    </p>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <div id="exp-tooltip" class="exp-tooltip hidden" role="tooltip"></div>
+</body>
+</html>

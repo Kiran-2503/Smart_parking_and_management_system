@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Dashboard — SmartPark</title>
+    <link rel="stylesheet" href="css/app.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/api.js" defer></script>
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="customer-dashboard.html" class="brand">
+                <span class="brand-mark"><i data-lucide="square-parking" size="18"></i></span>
+                <span>SmartPark</span>
+            </a>
+            <nav class="nav-links" aria-label="Primary">
+                <a href="customer-dashboard.html" class="active">Dashboard</a>
+                <a href="discover.html">Discover Parking</a>
+            </nav>
+            <div class="nav-actions">
+                <span id="user-badge" class="badge">Loading...</span>
+                <button id="logout-btn" type="button" class="btn btn-outline">
+                    <i data-lucide="log-out" size="16"></i>
+                    <span>Sign Out</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="hero-card">
+            <h1 id="welcome-heading">Welcome to SmartPark</h1>
+            <p class="subtitle">Find nearby parking facilities, inspect 3D floor layouts, and check live slot availability.</p>
+
+            <form id="dashboard-search-form" class="search-bar">
+                <input id="dashboard-search-input" class="input" type="text"
+                       placeholder="Search by facility name, street, or locality...">
+                <button type="submit" class="btn btn-primary">
+                    <i data-lucide="search" size="16"></i>
+                    <span>Search Parking</span>
+                </button>
+                <a href="discover.html?nearby=1" class="btn btn-outline">
+                    <i data-lucide="locate-fixed" size="16"></i>
+                    <span>Nearby Parking</span>
+                </a>
+            </form>
+        </section>
+
+        <section class="grid-2">
+            <article class="card">
+                <h2 style="margin-top:0;font-size:1.1rem;display:flex;align-items:center;gap:8px;">
+                    <i data-lucide="bookmark" size="18"></i>
+                    <span>Saved Parking</span>
+                </h2>
+                <div class="empty-state">
+                    <p style="margin:0 0 10px;">You have no saved parking facilities yet.</p>
+                    <a href="discover.html" class="btn btn-outline">Browse Facilities</a>
+                </div>
+            </article>
+
+            <article class="card">
+                <h2 style="margin-top:0;font-size:1.1rem;display:flex;align-items:center;gap:8px;">
+                    <i data-lucide="clock" size="18"></i>
+                    <span>Recent Activity</span>
+                </h2>
+                <div class="empty-state">
+                    <p style="margin:0 0 10px;">No recent reservations or parking sessions recorded.</p>
+                    <a href="discover.html" class="btn btn-outline">Find a Slot</a>
+                </div>
+            </article>
+        </section>
+    </main>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", async function () {
+            if (window.lucide) lucide.createIcons();
+
+            const welcomeHeading = document.getElementById("welcome-heading");
+            const userBadge = document.getElementById("user-badge");
+            const logoutBtn = document.getElementById("logout-btn");
+            const searchForm = document.getElementById("dashboard-search-form");
+            const searchInput = document.getElementById("dashboard-search-input");
+
+            let authState = null;
+            try {
+                authState = await window.SmartParkApi.getCurrentSessionUser();
+            } catch (err) {
+                console.error("[SmartPark] Session check failed:", err);
+            }
+
+            if (!authState) {
+                window.location.href = "login.html";
+                return;
+            }
+
+            welcomeHeading.textContent = "Welcome back, " + authState.profile.fullName;
+            userBadge.textContent = authState.profile.role.toUpperCase();
+
+            searchForm.addEventListener("submit", function (e) {
+                e.preventDefault();
+                const q = searchInput.value.trim();
+                window.location.href = q
+                    ? "discover.html?q=" + encodeURIComponent(q)
+                    : "discover.html";
+            });
+
+            logoutBtn.addEventListener("click", async function () {
+                try {
+                    await authState.client.auth.signOut();
+                } catch (err) {
+                    console.error("[SmartPark] Logout error:", err);
+                }
+                window.location.href = "login.html";
+            });
+        });
+    </script>
+</body>
+</html>

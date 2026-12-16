@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Facility Details — SmartPark</title>
+    <link rel="stylesheet" href="css/app.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/api.js" defer></script>
+    <script src="js/facility.js" defer></script>
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="discover.html" class="brand">
+                <span class="brand-mark"><i data-lucide="square-parking" size="18"></i></span>
+                <span>SmartPark</span>
+            </a>
+            <nav class="nav-links" aria-label="Primary">
+                <a href="customer-dashboard.html">Dashboard</a>
+                <a href="discover.html">Discover Parking</a>
+            </nav>
+            <div class="nav-actions">
+                <a href="discover.html" class="btn btn-outline">Back to Discovery</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div id="facility-content">
+            <div class="loading-state">Loading facility details...</div>
+        </div>
+    </main>
+</body>
+</html>

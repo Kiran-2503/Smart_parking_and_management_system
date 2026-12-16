@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Discover Parking — SmartPark</title>
+    <link rel="stylesheet" href="css/app.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/api.js" defer></script>
+    <script src="js/discover.js" defer></script>
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="discover.html" class="brand">
+                <span class="brand-mark"><i data-lucide="square-parking" size="18"></i></span>
+                <span>SmartPark</span>
+            </a>
+            <nav class="nav-links" aria-label="Primary">
+                <a href="customer-dashboard.html">Dashboard</a>
+                <a href="discover.html" class="active">Discover Parking</a>
+            </nav>
+            <div class="nav-actions" id="auth-nav-actions">
+                <a href="login.html" class="btn btn-outline">Sign In</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section style="margin-bottom:16px;">
+            <h1 style="margin:0 0 6px;font-size:1.6rem;">Discover Parking</h1>
+            <p class="subtitle">Search approved parking facilities by locality, availability, EV charging, and accessibility.</p>
+
+            <form id="discover-search-form" class="search-bar">
+                <input id="search-query" class="input" type="text"
+                       placeholder="Search by facility name, address, or locality...">
+                <button type="submit" class="btn btn-primary">
+                    <i data-lucide="search" size="16"></i>
+                    <span>Search</span>
+                </button>
+                <button id="use-location-btn" type="button" class="btn btn-outline">
+                    <i data-lucide="locate-fixed" size="16"></i>
+                    <span>Use My Location</span>
+                </button>
+            </form>
+
+            <div class="filters-bar">
+                <label class="filter-check">
+                    <input id="filter-available" type="checkbox">
+                    <span>Available slots only</span>
+                </label>
+                <label class="filter-check">
+                    <input id="filter-ev" type="checkbox">
+                    <span>EV charging</span>
+                </label>
+                <label class="filter-check">
+                    <input id="filter-accessible" type="checkbox">
+                    <span>Accessible parking</span>
+                </label>
+                <label class="filter-check">
+                    <span>Radius:</span>
+                    <select id="filter-radius" class="select">
+                        <option value="">Any distance</option>
+                        <option value="5">Within 5 km</option>
+                        <option value="10">Within 10 km</option>
+                        <option value="25">Within 25 km</option>
+                        <option value="50">Within 50 km</option>
+                    </select>
+                </label>
+                <span id="location-status" class="subtitle" style="font-size:0.85rem;"></span>
+            </div>
+        </section>
+
+        <section class="discover-layout">
+            <div>
+                <div id="facility-results" class="facility-list">
+                    <div class="loading-state">Loading parking facilities...</div>
+                </div>
+                <div class="pagination">
+                    <button id="prev-page-btn" type="button" class="btn btn-outline" disabled>Previous</button>
+                    <span id="page-indicator" class="subtitle">Page 1</span>
+                    <button id="next-page-btn" type="button" class="btn btn-outline" disabled>Next</button>
+                </div>
+            </div>
+
+            <aside class="map-panel" aria-label="Parking facilities map">
+                <div id="discover-map"></div>
+            </aside>
+        </section>
+    </main>
+</body>
+</html>

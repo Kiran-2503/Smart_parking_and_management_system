@@ -1,0 +1,15 @@
+# SmartPark Application Configuration Example
+# Copy to application.properties (never commit real credentials to Git).
+# Prefer environment variables in production.
+
+app.name=SmartPark
+app.environment=development
+
+# Database (Supabase PostgreSQL via JDBC)
+db.url=jdbc:postgresql://<HOST>:<PORT>/<DATABASE>?sslmode=require
+db.username=<DB_USER>
+db.password=<DB_PASSWORD>
+
+# Supabase Auth (Server-side JWT verification only)
+supabase.url=https://<PROJECT_REF>.supabase.co
+supabase.jwks.url=https://<PROJECT_REF>.supabase.co/auth/v1/.well-known/jwks.json

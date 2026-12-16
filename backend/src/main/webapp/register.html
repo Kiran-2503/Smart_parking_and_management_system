@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register — SmartPark</title>
+    <link rel="stylesheet" href="css/auth.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/auth.js" defer></script>
+</head>
+<body>
+    <main class="auth-container">
+        <section class="auth-card">
+            <h1>Create a SmartPark Account</h1>
+            <p class="auth-subtitle">Register as a customer or parking facility owner.</p>
+
+            <form id="register-form">
+                <div class="form-group">
+                    <label for="full-name">Full Name</label>
+                    <input id="full-name" type="text" required autocomplete="name">
+                </div>
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input id="email" type="email" required autocomplete="email">
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input id="password" type="password" required minlength="6" autocomplete="new-password">
+                </div>
+                <div class="form-group">
+                    <label for="role">Account Type</label>
+                    <select id="role" required>
+                        <option value="customer">Customer</option>
+                        <option value="owner">Parking Owner</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-primary">Create Account</button>
+            </form>
+
+            <div id="status-msg" class="status-message" role="status" aria-live="polite"></div>
+
+            <div class="auth-links">
+                Already have an account? <a href="login.html">Sign in</a>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const form = document.getElementById("register-form");
+            const statusMsg = document.getElementById("status-msg");
+
+            form.addEventListener("submit", async function (e) {
+                e.preventDefault();
+                const fullName = document.getElementById("full-name").value.trim();
+                const email = document.getElementById("email").value.trim();
+                const password = document.getElementById("password").value;
+                const role = document.getElementById("role").value;
+
+                try {
+                    await window.SmartParkAuth.register(email, password, fullName, role);
+                    window.SmartParkAuth.setMessage(
+                        statusMsg,
+                        "Registration successful. Check your email if confirmation is enabled.",
+                        false
+                    );
+                } catch (err) {
+                    window.SmartParkAuth.setMessage(statusMsg, err.message, true);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
