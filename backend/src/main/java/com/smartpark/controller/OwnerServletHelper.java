@@ -160,7 +160,14 @@ final class OwnerServletHelper {
                 "\"posZ\":" + s.getPosZ().toPlainString() + "," +
                 "\"rotationY\":" + s.getRotationY().toPlainString() + "," +
                 "\"width\":" + s.getWidth().toPlainString() + "," +
-                "\"length\":" + s.getLength().toPlainString() +
+                "\"length\":" + s.getLength().toPlainString() + "," +
+                "\"hasEvCharger\":" + s.isHasEvCharger() + "," +
+                "\"chargerConnectorType\":" + jsonStringOrNull(s.getChargerConnectorType()) + "," +
+                "\"chargingPowerKw\":" + (s.getChargingPowerKw() != null ? s.getChargingPowerKw().toPlainString() : "null") + "," +
+                "\"chargingRatePerKwh\":" + (s.getChargingRatePerKwh() != null ? s.getChargingRatePerKwh().toPlainString() : "null") + "," +
+                "\"chargerStatus\":" + jsonStringOrNull(s.getChargerStatus()) + "," +
+                "\"isAccessible\":" + s.isAccessible() + "," +
+                "\"accessibilityNotes\":" + jsonStringOrNull(s.getAccessibilityNotes()) +
                 "}";
     }
 

@@ -4,11 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Manage Facility — SmartPark Owner</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/app.css">
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/api.js" defer></script>
     <script src="js/owner-facility.js" defer></script>
+    <script src="js/ui-motion.js" defer></script>
 </head>
 <body>
     <header class="site-header">
@@ -30,10 +34,11 @@
     <main class="container">
         <div id="auth-guard-msg"></div>
 
-        <section id="facility-form-section" class="card" style="margin-bottom:24px;">
+        <section id="facility-form-section" class="card sp-reveal" style="margin-bottom:24px;">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
                 <div>
-                    <h1 id="form-heading" style="margin:0;font-size:1.45rem;">Register Parking Facility</h1>
+                    <div class="sp-eyebrow">Structure &amp; Slot Designer</div>
+                    <h1 id="form-heading" class="sp-section-title sp-interactive-title" style="margin:0;">Register Parking Facility</h1>
                     <p class="subtitle">Submitted facilities start as PENDING until reviewed by an administrator.</p>
                 </div>
                 <div style="display:flex;align-items:center;gap:10px;">
@@ -91,6 +96,105 @@
 
             <div id="structure-tree" class="facility-list">
                 <div class="loading-state">Loading buildings...</div>
+            </div>
+        </section>
+
+        <section id="slots-section" class="card" style="display:none;margin-top:24px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
+                <div>
+                    <h2 id="slots-heading" style="margin:0;font-size:1.25rem;">Parking Slots</h2>
+                    <p id="slots-subheading" class="subtitle">Manage slots and 3D coordinates for the selected section.</p>
+                </div>
+                <a id="open-3d-floor-link" href="#" class="btn btn-outline" style="display:none;">Open Floor in 3D Explorer</a>
+            </div>
+
+            <form id="slot-form" class="card" style="background:var(--surface-muted);margin-bottom:20px;padding:18px;">
+                <h3 id="slot-form-title" style="margin:0 0 12px;font-size:1rem;">Add Parking Slot</h3>
+                <div class="grid-3">
+                    <div>
+                        <label for="slot-number" style="display:block;font-weight:600;margin-bottom:4px;">Slot Number *</label>
+                        <input id="slot-number" class="input" style="width:100%;" type="text" placeholder="e.g. A-01" required>
+                    </div>
+                    <div>
+                        <label for="slot-type" style="display:block;font-weight:600;margin-bottom:4px;">Slot Type</label>
+                        <select id="slot-type" class="select" style="width:100%;">
+                            <option value="STANDARD">STANDARD</option>
+                            <option value="COMPACT">COMPACT</option>
+                            <option value="LARGE">LARGE</option>
+                            <option value="EV">EV</option>
+                            <option value="ACCESSIBLE">ACCESSIBLE</option>
+                            <option value="TWO_WHEELER">TWO_WHEELER</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="slot-status" style="display:block;font-weight:600;margin-bottom:4px;">Status</label>
+                        <select id="slot-status" class="select" style="width:100%;">
+                            <option value="AVAILABLE">AVAILABLE</option>
+                            <option value="OCCUPIED">OCCUPIED</option>
+                            <option value="RESERVED">RESERVED</option>
+                            <option value="MAINTENANCE">MAINTENANCE</option>
+                            <option value="OUT_OF_SERVICE">OUT_OF_SERVICE</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="slot-width" style="display:block;font-weight:600;margin-bottom:4px;">Width (m)</label>
+                        <input id="slot-width" class="input" style="width:100%;" type="number" step="0.01" min="0.1" value="2.50" required>
+                    </div>
+                    <div>
+                        <label for="slot-length" style="display:block;font-weight:600;margin-bottom:4px;">Length (m)</label>
+                        <input id="slot-length" class="input" style="width:100%;" type="number" step="0.01" min="0.1" value="5.00" required>
+                    </div>
+                    <div>
+                        <label for="slot-rot-y" style="display:block;font-weight:600;margin-bottom:4px;">Rotation Y (rad)</label>
+                        <input id="slot-rot-y" class="input" style="width:100%;" type="number" step="0.001" value="0">
+                    </div>
+                    <div>
+                        <label for="slot-pos-x" style="display:block;font-weight:600;margin-bottom:4px;">Pos X</label>
+                        <input id="slot-pos-x" class="input" style="width:100%;" type="number" step="0.001" value="0" required>
+                    </div>
+                    <div>
+                        <label for="slot-pos-y" style="display:block;font-weight:600;margin-bottom:4px;">Pos Y</label>
+                        <input id="slot-pos-y" class="input" style="width:100%;" type="number" step="0.001" value="0" required>
+                    </div>
+                    <div>
+                        <label for="slot-pos-z" style="display:block;font-weight:600;margin-bottom:4px;">Pos Z</label>
+                        <input id="slot-pos-z" class="input" style="width:100%;" type="number" step="0.001" value="0" required>
+                    </div>
+                </div>
+
+                <div style="margin-top:12px;">
+                    <span style="display:block;font-weight:600;margin-bottom:6px;">Compatible Vehicle Types *</span>
+                    <div style="display:flex;gap:14px;flex-wrap:wrap;">
+                        <label class="filter-check"><input type="checkbox" name="slot-vehicle" value="CAR" checked> CAR</label>
+                        <label class="filter-check"><input type="checkbox" name="slot-vehicle" value="TWO_WHEELER"> TWO_WHEELER</label>
+                        <label class="filter-check"><input type="checkbox" name="slot-vehicle" value="SUV"> SUV</label>
+                        <label class="filter-check"><input type="checkbox" name="slot-vehicle" value="EV"> EV</label>
+                        <label class="filter-check"><input type="checkbox" name="slot-vehicle" value="VAN"> VAN</label>
+                        <label class="filter-check"><input type="checkbox" name="slot-vehicle" value="TRUCK"> TRUCK</label>
+                    </div>
+                </div>
+
+                <div style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+                    <button id="save-slot-btn" type="submit" class="btn btn-primary">Save Slot</button>
+                    <button id="cancel-slot-edit-btn" type="button" class="btn btn-outline" style="display:none;">Cancel Edit</button>
+                    <span id="slot-feedback" class="subtitle" role="status" aria-live="polite"></span>
+                </div>
+            </form>
+
+            <div class="filters-bar" style="margin-top:0;">
+                <input id="slot-search-input" class="input" type="text" placeholder="Search by slot number..." style="max-width:260px;">
+                <select id="slot-status-filter" class="select">
+                    <option value="">All Statuses</option>
+                    <option value="AVAILABLE">AVAILABLE</option>
+                    <option value="OCCUPIED">OCCUPIED</option>
+                    <option value="RESERVED">RESERVED</option>
+                    <option value="MAINTENANCE">MAINTENANCE</option>
+                    <option value="OUT_OF_SERVICE">OUT_OF_SERVICE</option>
+                </select>
+            </div>
+
+            <div id="slots-list" class="facility-list">
+                <div class="empty-state">Select a section above to manage its parking slots.</div>
             </div>
         </section>
     </main>

@@ -149,6 +149,168 @@
         deleteOwnerSection(token, sectionId) {
             return requestJson("DELETE", "/api/owner/sections/" + encodeURIComponent(sectionId), token);
         },
+        listOwnerSlots(token, sectionId) {
+            return getJson("/api/owner/sections/" + encodeURIComponent(sectionId) + "/slots", token);
+        },
+        createOwnerSlot(token, sectionId, payload) {
+            return requestJson("POST", "/api/owner/sections/" + encodeURIComponent(sectionId) + "/slots", token, payload);
+        },
+        updateOwnerSlot(token, slotId, payload) {
+            return requestJson("PUT", "/api/owner/slots/" + encodeURIComponent(slotId), token, payload);
+        },
+        updateOwnerSlotStatus(token, slotId, status) {
+            return requestJson("PATCH", "/api/owner/slots/" + encodeURIComponent(slotId), token, { status: status });
+        },
+        deleteOwnerSlot(token, slotId) {
+            return requestJson("DELETE", "/api/owner/slots/" + encodeURIComponent(slotId), token);
+        },
+
+        // Admin APIs
+        listAdminFacilities(token) {
+            return getJson("/api/admin/facilities", token);
+        },
+        adminFacilityAction(token, id, action, reason) {
+            const payload = reason ? { reason: reason } : undefined;
+            return requestJson("POST", "/api/admin/facilities/" + encodeURIComponent(id) + "/" + action, token, payload);
+        },
+
+        // Customer Vehicle APIs
+        listVehicles(token) {
+            return getJson("/api/vehicles", token);
+        },
+        createVehicle(token, payload) {
+            return requestJson("POST", "/api/vehicles", token, payload);
+        },
+        updateVehicle(token, id, payload) {
+            return requestJson("PUT", "/api/vehicles/" + encodeURIComponent(id), token, payload);
+        },
+        setDefaultVehicle(token, id) {
+            return requestJson("POST", "/api/vehicles/" + encodeURIComponent(id) + "/default", token);
+        },
+        deleteVehicle(token, id) {
+            return requestJson("DELETE", "/api/vehicles/" + encodeURIComponent(id), token);
+        },
+
+        // Reservation APIs
+        createReservation(token, payload) {
+            return requestJson("POST", "/api/reservations", token, payload);
+        },
+        listMyReservations(token) {
+            return getJson("/api/reservations", token);
+        },
+        cancelReservation(token, id) {
+            return requestJson("POST", "/api/reservations/" + encodeURIComponent(id) + "/cancel", token);
+        },
+        listOwnerReservations(token) {
+            return getJson("/api/owner/reservations", token);
+        },
+
+        // Payment & Digital Pass APIs
+        createPaymentOrder(token, reservationId) {
+            return requestJson("POST", "/api/payments/create-order", token, { reservationId: reservationId });
+        },
+        verifyPayment(token, payload) {
+            return requestJson("POST", "/api/payments/verify", token, payload);
+        },
+        listMyPayments(token) {
+            return getJson("/api/payments", token);
+        },
+        listOwnerPayments(token) {
+            return getJson("/api/owner/payments", token);
+        },
+        getParkingPass(token, reservationId) {
+            return getJson("/api/passes/" + encodeURIComponent(reservationId), token);
+        },
+
+        // Owner Scanner APIs
+        scannerLookup(token, code) {
+            return getJson("/api/owner/scanner/lookup?code=" + encodeURIComponent(code), token);
+        },
+        scannerEntry(token, code) {
+            return requestJson("POST", "/api/owner/scanner/entry", token, { code: code });
+        },
+        scannerExit(token, code) {
+            return requestJson("POST", "/api/owner/scanner/exit", token, { code: code });
+        },
+        scannerHistory(token) {
+            return getJson("/api/owner/scanner/history", token);
+        },
+
+        // Owner Analytics APIs
+        getOwnerAnalytics(token, params) {
+            const qs = new URLSearchParams();
+            if (params.facilityId) qs.set("facilityId", params.facilityId);
+            if (params.startDate) qs.set("startDate", params.startDate);
+            if (params.endDate) qs.set("endDate", params.endDate);
+            return getJson("/api/owner/analytics?" + qs.toString(), token);
+        },
+
+        // Reviews & Favourites APIs
+        getFacilityReviews(facilityId) {
+            return getJson("/api/reviews?facilityId=" + encodeURIComponent(facilityId));
+        },
+        createReview(token, payload) {
+            return requestJson("POST", "/api/reviews", token, payload);
+        },
+        listFavourites(token) {
+            return getJson("/api/favourites", token);
+        },
+        addFavourite(token, facilityId) {
+            return requestJson("POST", "/api/favourites/" + encodeURIComponent(facilityId), token);
+        },
+        removeFavourite(token, facilityId) {
+            return requestJson("DELETE", "/api/favourites/" + encodeURIComponent(facilityId), token);
+        },
+
+        // Notifications APIs
+        listNotifications(token, category) {
+            const qs = category ? "?category=" + encodeURIComponent(category) : "";
+            return getJson("/api/notifications" + qs, token);
+        },
+        markNotificationRead(token, id) {
+            return requestJson("POST", "/api/notifications/" + encodeURIComponent(id) + "/read", token);
+        },
+        markAllNotificationsRead(token) {
+            return requestJson("POST", "/api/notifications/read-all", token);
+        },
+        deleteNotification(token, id) {
+            return requestJson("DELETE", "/api/notifications/" + encodeURIComponent(id), token);
+        },
+
+        // Recommendations API
+        getRecommendations(params) {
+            const qs = new URLSearchParams();
+            if (params && params.lat != null && params.lng != null) {
+                qs.set("lat", String(params.lat));
+                qs.set("lng", String(params.lng));
+            }
+            if (params && params.evOnly) qs.set("evOnly", "true");
+            if (params && params.accessibleOnly) qs.set("accessibleOnly", "true");
+            if (params && params.limit) qs.set("limit", String(params.limit));
+            return getJson("/api/recommendations?" + qs.toString());
+        },
+
+        // Indoor Navigation API
+        getNavigationRoute(slotId, accessibleOnly) {
+            const qs = new URLSearchParams({ slotId: slotId });
+            if (accessibleOnly) qs.set("accessible", "true");
+            return getJson("/api/navigation/route?" + qs.toString());
+        },
+
+        // Admin Analytics & Governance APIs
+        getAdminAnalytics(token, params) {
+            const qs = new URLSearchParams();
+            if (params && params.startDate) qs.set("startDate", params.startDate);
+            if (params && params.endDate) qs.set("endDate", params.endDate);
+            return getJson("/api/admin/analytics?" + qs.toString(), token);
+        },
+        listAdminUsers(token, query) {
+            const qs = query ? "?q=" + encodeURIComponent(query) : "";
+            return getJson("/api/admin/analytics/users" + qs, token);
+        },
+        listAdminAuditLogs(token) {
+            return getJson("/api/admin/analytics/audit-logs", token);
+        },
 
         async applyRoleNavigation() {
             const brandEl = document.querySelector(".site-header .brand");
@@ -163,24 +325,28 @@
                     return;
                 }
                 const role = (authState.profile.role || "").toLowerCase();
-                const dashboardUrl = (role === "owner" || role === "admin")
-                    ? "owner-dashboard.html"
-                    : "customer-dashboard.html";
+                let dashboardUrl = "customer-dashboard.html";
+                if (role === "admin") {
+                    dashboardUrl = "admin-dashboard.html";
+                } else if (role === "owner") {
+                    dashboardUrl = "owner-dashboard.html";
+                }
 
                 if (brandEl) {
                     brandEl.setAttribute("href", dashboardUrl);
                 }
 
                 if (navLinksEl && (role === "owner" || role === "admin")) {
+                    const targetLabel = role === "admin" ? "Admin Dashboard" : "Owner Dashboard";
                     const custLink = navLinksEl.querySelector('a[href="customer-dashboard.html"]');
                     if (custLink) {
-                        custLink.setAttribute("href", "owner-dashboard.html");
-                        custLink.textContent = "Owner Dashboard";
-                    } else if (!navLinksEl.querySelector('a[href="owner-dashboard.html"]')) {
-                        const ownerLink = document.createElement("a");
-                        ownerLink.href = "owner-dashboard.html";
-                        ownerLink.textContent = "Owner Dashboard";
-                        navLinksEl.prepend(ownerLink);
+                        custLink.setAttribute("href", dashboardUrl);
+                        custLink.textContent = targetLabel;
+                    } else if (!navLinksEl.querySelector('a[href="' + dashboardUrl + '"]')) {
+                        const roleLink = document.createElement("a");
+                        roleLink.href = dashboardUrl;
+                        roleLink.textContent = targetLabel;
+                        navLinksEl.prepend(roleLink);
                     }
                 }
             } catch (err) {

@@ -4,11 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Owner Dashboard — SmartPark</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/app.css">
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/api.js" defer></script>
     <script src="js/owner-dashboard.js" defer></script>
+    <script src="js/ui-motion.js" defer></script>
 </head>
 <body>
     <header class="site-header">
@@ -20,6 +24,8 @@
             <nav class="nav-links" aria-label="Primary">
                 <a href="owner-dashboard.html" class="active">Dashboard</a>
                 <a href="owner-facility.html">Add Facility</a>
+                <a href="owner-scanner.html">Entry/Exit Scanner</a>
+                <a href="owner-analytics.html">Analytics &amp; Revenue</a>
                 <a href="discover.html">Public Discovery</a>
             </nav>
             <div class="nav-actions">
@@ -33,9 +39,10 @@
     </header>
 
     <main class="container">
-        <section class="hero-card" style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;">
+        <section class="hero-card sp-hero-dark sp-reveal" style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;">
             <div>
-                <h1 id="owner-welcome">Owner Portal</h1>
+                <div class="sp-eyebrow">Facility Operations</div>
+                <h1 id="owner-welcome" class="sp-display-title sp-interactive-title">Owner <span class="sp-title-accent">Portal</span></h1>
                 <p class="subtitle">Manage your parking facilities, approval submissions, buildings, floors, and sections.</p>
             </div>
             <a href="owner-facility.html" class="btn btn-primary">
@@ -44,7 +51,7 @@
             </a>
         </section>
 
-        <section id="owner-stats" class="grid-3" style="margin-bottom:24px;">
+        <section id="owner-stats" class="grid-3 sp-reveal" style="margin-bottom:24px;">
             <div class="card"><div class="stat-label">Total Facilities</div><div id="stat-total" class="stat-value">-</div></div>
             <div class="card"><div class="stat-label">Approved</div><div id="stat-approved" class="stat-value" style="color:var(--accent);">-</div></div>
             <div class="card"><div class="stat-label">Pending Review</div><div id="stat-pending" class="stat-value" style="color:var(--amber);">-</div></div>
@@ -57,6 +64,16 @@
             <h2 style="margin:0 0 14px;font-size:1.25rem;">Your Parking Facilities</h2>
             <div id="owner-facilities-list" class="facility-list">
                 <div class="loading-state">Loading your facilities...</div>
+            </div>
+        </section>
+
+        <section style="margin-top:32px;">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+                <h2 style="margin:0;font-size:1.25rem;">Upcoming &amp; Recent Reservations</h2>
+                <span class="subtitle" style="font-size:0.85rem;">Scheduled bookings (IST) — future reservations do not mark slots as occupied</span>
+            </div>
+            <div id="owner-reservations-list" class="facility-list">
+                <div class="loading-state">Loading reservations...</div>
             </div>
         </section>
     </main>

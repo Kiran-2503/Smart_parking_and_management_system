@@ -23,6 +23,13 @@ public class ParkingSlot extends BaseEntity {
     private BigDecimal width;
     private BigDecimal length;
     private UUID pricingRuleId;
+    private boolean hasEvCharger;
+    private String chargerConnectorType;
+    private BigDecimal chargingPowerKw;
+    private BigDecimal chargingRatePerKwh;
+    private String chargerStatus;
+    private boolean isAccessible;
+    private String accessibilityNotes;
 
     public ParkingSlot() {
     }
@@ -77,4 +84,18 @@ public class ParkingSlot extends BaseEntity {
     public void setLength(BigDecimal length) { this.length = length; }
     public UUID getPricingRuleId() { return pricingRuleId; }
     public void setPricingRuleId(UUID pricingRuleId) { this.pricingRuleId = pricingRuleId; }
+    public boolean isHasEvCharger() { return hasEvCharger; }
+    public void setHasEvCharger(boolean hasEvCharger) { this.hasEvCharger = hasEvCharger; }
+    public String getChargerConnectorType() { return chargerConnectorType; }
+    public void setChargerConnectorType(String chargerConnectorType) { this.chargerConnectorType = chargerConnectorType; }
+    public BigDecimal getChargingPowerKw() { return chargingPowerKw; }
+    public void setChargingPowerKw(BigDecimal chargingPowerKw) { this.chargingPowerKw = chargingPowerKw; }
+    public BigDecimal getChargingRatePerKwh() { return chargingRatePerKwh; }
+    public void setChargingRatePerKwh(BigDecimal chargingRatePerKwh) { this.chargingRatePerKwh = chargingRatePerKwh; }
+    public String getChargerStatus() { return chargerStatus; }
+    public void setChargerStatus(String chargerStatus) { this.chargerStatus = chargerStatus; }
+    public boolean isAccessible() { return isAccessible; }
+    public void setAccessible(boolean accessible) { isAccessible = accessible; }
+    public String getAccessibilityNotes() { return accessibilityNotes; }
+    public void setAccessibilityNotes(String accessibilityNotes) { this.accessibilityNotes = accessibilityNotes; }
 }

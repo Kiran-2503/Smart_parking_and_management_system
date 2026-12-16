@@ -111,7 +111,14 @@ public class FloorLayoutServlet extends HttpServlet {
                   .append("\"posZ\":").append(slot.getPosZ().toPlainString()).append(",")
                   .append("\"rotationY\":").append(slot.getRotationY().toPlainString()).append(",")
                   .append("\"width\":").append(slot.getWidth().toPlainString()).append(",")
-                  .append("\"length\":").append(slot.getLength().toPlainString())
+                  .append("\"length\":").append(slot.getLength().toPlainString()).append(",")
+                  .append("\"hasEvCharger\":").append(slot.isHasEvCharger()).append(",")
+                  .append("\"chargerConnectorType\":").append(jsonStringOrNull(slot.getChargerConnectorType())).append(",")
+                  .append("\"chargingPowerKw\":").append(slot.getChargingPowerKw() != null ? slot.getChargingPowerKw().toPlainString() : "null").append(",")
+                  .append("\"chargingRatePerKwh\":").append(slot.getChargingRatePerKwh() != null ? slot.getChargingRatePerKwh().toPlainString() : "null").append(",")
+                  .append("\"chargerStatus\":").append(jsonStringOrNull(slot.getChargerStatus())).append(",")
+                  .append("\"isAccessible\":").append(slot.isAccessible()).append(",")
+                  .append("\"accessibilityNotes\":").append(jsonStringOrNull(slot.getAccessibilityNotes()))
                   .append("}");
             }
             sb.append("]}");

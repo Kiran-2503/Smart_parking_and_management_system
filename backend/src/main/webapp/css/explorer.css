@@ -1,36 +1,48 @@
+/* ==========================================================================
+   SmartPark — 3D Architectural Explorer Styles
+   ========================================================================== */
+
 :root {
-    --exp-bg: #14171c;
-    --exp-surface: #1c2026;
-    --exp-surface-elevated: #242932;
-    --exp-border: #2e3440;
-    --exp-text: #eef1f4;
-    --exp-muted: #9aa4b2;
-    --exp-accent: #2ea064;
-    --exp-accent-hover: #258552;
-    --exp-red: #d14343;
-    --exp-amber: #d99b26;
+    --exp-bg: #0c1016;
+    --exp-surface: #131922;
+    --exp-surface-elevated: #1b2330;
+    --exp-border: #283344;
+    --exp-text: #f0f4f8;
+    --exp-muted: #95a3b5;
+    --exp-accent: #22b57c;
+    --exp-accent-hover: #1a9263;
+    --exp-red: #dc4c4c;
+    --exp-amber: #e2a42b;
     --exp-grey: #6b7280;
     --exp-dark-grey: #3f4650;
-    --exp-radius: 10px;
+    --exp-radius: 11px;
+    --font-display: "Space Grotesk", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
-* {
+*,
+*::before,
+*::after {
     box-sizing: border-box;
 }
 
 body.explorer-body {
     margin: 0;
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: var(--font-sans);
     background: var(--exp-bg);
     color: var(--exp-text);
     height: 100vh;
     display: flex;
     flex-direction: column;
     overflow: hidden;
+    -webkit-font-smoothing: antialiased;
 }
 
 .exp-header {
-    background: var(--exp-surface);
+    background: rgba(19, 25, 34, 0.94);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--exp-border);
     padding: 12px 20px;
     display: flex;
@@ -53,16 +65,19 @@ body.explorer-body {
     gap: 6px;
     color: var(--exp-muted);
     text-decoration: none;
-    font-size: 0.9rem;
-    padding: 6px 10px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    padding: 7px 12px;
     border: 1px solid var(--exp-border);
-    border-radius: 7px;
-    transition: color 0.15s ease, border-color 0.15s ease;
+    border-radius: 8px;
+    background: var(--exp-surface-elevated);
+    transition: color 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
 }
 
 .exp-back-link:hover {
     color: var(--exp-text);
-    border-color: var(--exp-muted);
+    border-color: var(--exp-accent);
+    transform: translateX(-2px);
 }
 
 .exp-title-block {
@@ -70,9 +85,11 @@ body.explorer-body {
 }
 
 .exp-title-block h1 {
+    font-family: var(--font-display);
     margin: 0;
-    font-size: 1.05rem;
-    font-weight: 600;
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -95,31 +112,34 @@ body.explorer-body {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 7px 12px;
-    border-radius: 7px;
-    font-size: 0.85rem;
+    padding: 8px 13px;
+    border-radius: 8px;
+    font-family: var(--font-sans);
+    font-size: 0.84rem;
     font-weight: 600;
     border: 1px solid var(--exp-border);
     background: var(--exp-surface-elevated);
     color: var(--exp-text);
     cursor: pointer;
-    transition: background-color 0.15s ease, border-color 0.15s ease;
+    transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
 }
 
 .exp-btn:hover {
     border-color: var(--exp-muted);
+    transform: translateY(-1px);
 }
 
 .exp-btn.active {
     background: var(--exp-accent);
     border-color: var(--exp-accent);
-    color: #fff;
+    color: #09130f;
 }
 
 .exp-select {
-    padding: 7px 10px;
-    border-radius: 7px;
-    font-size: 0.85rem;
+    padding: 8px 11px;
+    border-radius: 8px;
+    font-family: var(--font-sans);
+    font-size: 0.84rem;
     border: 1px solid var(--exp-border);
     background: var(--exp-surface-elevated);
     color: var(--exp-text);
@@ -128,24 +148,24 @@ body.explorer-body {
 .exp-workspace {
     flex: 1;
     display: grid;
-    grid-template-columns: 240px 1fr 300px;
+    grid-template-columns: 260px 1fr 320px;
     min-height: 0;
 }
 
 .exp-sidebar {
     background: var(--exp-surface);
     border-right: 1px solid var(--exp-border);
-    padding: 16px;
+    padding: 18px;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    gap: 20px;
 }
 
 .exp-panel-right {
     background: var(--exp-surface);
     border-left: 1px solid var(--exp-border);
-    padding: 16px;
+    padding: 18px;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
@@ -153,56 +173,60 @@ body.explorer-body {
 }
 
 .exp-section-label {
-    font-size: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.1em;
     color: var(--exp-muted);
-    margin: 0 0 8px;
+    margin: 0 0 10px;
     font-weight: 700;
 }
 
 .floor-list {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 7px;
 }
 
 .floor-item-btn {
     width: 100%;
     text-align: left;
-    padding: 9px 12px;
-    border-radius: 7px;
+    padding: 10px 13px;
+    border-radius: 8px;
     border: 1px solid var(--exp-border);
     background: var(--exp-surface-elevated);
     color: var(--exp-text);
     font-size: 0.88rem;
+    font-weight: 500;
     cursor: pointer;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    transition: border-color 0.15s ease, background-color 0.15s ease;
+    transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.14s ease;
 }
 
 .floor-item-btn:hover {
     border-color: var(--exp-muted);
+    transform: translateX(2px);
 }
 
 .floor-item-btn.active {
     border-color: var(--exp-accent);
-    background: rgba(46, 160, 100, 0.14);
+    background: rgba(34, 181, 124, 0.16);
+    box-shadow: inset 3px 0 0 var(--exp-accent);
 }
 
 .legend-list {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 9px;
     font-size: 0.84rem;
 }
 
 .legend-item {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 9px;
     color: var(--exp-muted);
 }
 
@@ -215,7 +239,12 @@ body.explorer-body {
 
 .exp-viewport {
     position: relative;
-    background: radial-gradient(circle at center, #1e232b 0%, #14171c 100%);
+    background-color: var(--exp-bg);
+    background-image:
+        radial-gradient(circle at 50% 45%, rgba(34, 181, 124, 0.1) 0%, transparent 55%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: 100% 100%, 40px 40px, 40px 40px;
     min-width: 0;
     min-height: 0;
     overflow: hidden;
@@ -236,7 +265,8 @@ body.explorer-body {
     justify-content: center;
     padding: 24px;
     text-align: center;
-    background: rgba(20, 23, 28, 0.88);
+    background: rgba(12, 16, 22, 0.88);
+    backdrop-filter: blur(6px);
     color: var(--exp-text);
     z-index: 10;
 }
@@ -248,14 +278,15 @@ body.explorer-body {
 .exp-tooltip {
     position: fixed;
     pointer-events: none;
-    background: rgba(20, 23, 28, 0.94);
-    border: 1px solid var(--exp-border);
+    background: rgba(19, 25, 34, 0.96);
+    border: 1px solid var(--exp-accent);
     color: var(--exp-text);
-    padding: 6px 10px;
-    border-radius: 6px;
-    font-size: 0.8rem;
+    padding: 7px 11px;
+    border-radius: 7px;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
     z-index: 50;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
 }
 
 .exp-tooltip.hidden {
@@ -273,7 +304,7 @@ body.explorer-body {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 8px 0;
+    padding: 9px 0;
     border-bottom: 1px solid var(--exp-border);
     font-size: 0.88rem;
 }
@@ -288,14 +319,15 @@ body.explorer-body {
 
 .status-pill {
     display: inline-block;
-    padding: 2px 8px;
+    padding: 3px 9px;
     border-radius: 999px;
-    font-size: 0.76rem;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
     font-weight: 700;
     color: #fff;
 }
 
-.status-AVAILABLE { background: var(--exp-accent); }
+.status-AVAILABLE { background: var(--exp-accent); color: #09130f; }
 .status-OCCUPIED { background: var(--exp-red); }
 .status-RESERVED { background: var(--exp-amber); color: #14171c; }
 .status-MAINTENANCE { background: var(--exp-grey); }
@@ -316,24 +348,26 @@ body.explorer-body {
 
 .fallback-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
     gap: 10px;
     margin-top: 10px;
 }
 
 .fallback-slot-btn {
-    padding: 10px;
-    border-radius: 8px;
+    padding: 12px;
+    border-radius: 9px;
     border: 1px solid var(--exp-border);
     background: var(--exp-surface-elevated);
     color: var(--exp-text);
     text-align: left;
     cursor: pointer;
+    transition: border-color 0.16s ease, transform 0.14s ease;
 }
 
 .fallback-slot-btn:hover,
 .fallback-slot-btn.selected {
     border-color: var(--exp-accent);
+    transform: translateY(-2px);
 }
 
 @media (max-width: 960px) {

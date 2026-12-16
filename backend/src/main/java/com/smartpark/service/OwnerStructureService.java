@@ -34,6 +34,12 @@ public class OwnerStructureService {
     private static final Set<String> VALID_VEHICLE_TYPES = Set.of(
             "CAR", "TWO_WHEELER", "SUV", "EV", "VAN", "TRUCK"
     );
+    private static final Set<String> VALID_CONNECTOR_TYPES = Set.of(
+            "TYPE_2", "CCS2", "CHADEMO", "GB_T", "BHARAT_AC001", "BHARAT_DC001"
+    );
+    private static final Set<String> VALID_CHARGER_STATUSES = Set.of(
+            "OPERATIONAL", "OFFLINE", "MAINTENANCE"
+    );
 
     private final OwnerStructureRepository repo;
 
@@ -313,7 +319,7 @@ public class OwnerStructureService {
             throw new IllegalArgumentException("Slot length must be greater than 0.");
         }
 
-        return new SlotRequestDto(
+        SlotRequestDto normalized = new SlotRequestDto(
                 slotNumber,
                 slotType,
                 List.copyOf(uniqueVehicles),
@@ -325,6 +331,34 @@ public class OwnerStructureService {
                 width,
                 length
         );
+
+        boolean hasEv = req.isHasEvCharger() || "EV".equals(slotType);
+        normalized.setHasEvCharger(hasEv);
+        if (hasEv) {
+            String connector = req.getChargerConnectorType() == null ? "TYPE_2" : req.getChargerConnectorType().trim().toUpperCase();
+            if (!VALID_CONNECTOR_TYPES.contains(connector)) {
+                throw new IllegalArgumentException("Unsupported charger connector type: " + connector);
+            }
+            BigDecimal powerKw = req.getChargingPowerKw() != null ? req.getChargingPowerKw() : new BigDecimal("7.40");
+            if (powerKw.compareTo(BigDecimal.ZERO) <= 0) {
+                throw new IllegalArgumentException("Charging power (kW) must be greater than 0.");
+            }
+            if (req.getChargingRatePerKwh() != null && req.getChargingRatePerKwh().compareTo(BigDecimal.ZERO) < 0) {
+                throw new IllegalArgumentException("Charging rate cannot be negative.");
+            }
+            String chargerStatus = req.getChargerStatus() == null ? "OPERATIONAL" : req.getChargerStatus().trim().toUpperCase();
+            if (!VALID_CHARGER_STATUSES.contains(chargerStatus)) {
+                throw new IllegalArgumentException("Unsupported charger status: " + chargerStatus);
+            }
+            normalized.setChargerConnectorType(connector);
+            normalized.setChargingPowerKw(powerKw);
+            normalized.setChargingRatePerKwh(req.getChargingRatePerKwh());
+            normalized.setChargerStatus(chargerStatus);
+        }
+
+        normalized.setAccessible(req.isAccessible() || "ACCESSIBLE".equals(slotType));
+        normalized.setAccessibilityNotes(trimOrNull(req.getAccessibilityNotes()));
+        return normalized;
     }
 
     private static String normalizeSlotStatus(String status) {

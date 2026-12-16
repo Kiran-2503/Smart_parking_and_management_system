@@ -4,39 +4,80 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sign In — SmartPark</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/auth.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/auth.js" defer></script>
 </head>
 <body>
-    <main class="auth-container">
-        <section class="auth-card">
-            <h1>Sign in to SmartPark</h1>
-            <p class="auth-subtitle">Access your customer or parking owner account.</p>
-
-            <form id="login-form">
-                <div class="form-group">
-                    <label for="email">Email</label>
-                    <input id="email" type="email" required autocomplete="email">
-                </div>
-                <div class="form-group">
-                    <label for="password">Password</label>
-                    <input id="password" type="password" required autocomplete="current-password">
-                </div>
-                <button type="submit" class="btn-primary">Sign In</button>
-            </form>
-
-            <button id="logout-btn" type="button" class="btn-secondary">Sign Out</button>
-            <div id="status-msg" class="status-message" role="status" aria-live="polite"></div>
-
-            <div class="auth-links">
-                New to SmartPark? <a href="register.html">Create an account</a>
+    <div class="auth-split">
+        <aside class="auth-showcase">
+            <div>
+                <a href="discover.html" class="auth-brand">
+                    <span class="auth-brand-mark"><i data-lucide="square-parking" size="20"></i></span>
+                    <span>SmartPark</span>
+                </a>
             </div>
-        </section>
-    </main>
+
+            <div>
+                <p class="auth-eyebrow">Spatial Parking Platform</p>
+                <h2 class="auth-hero-title">
+                    Park With <span class="sp-title-accent">Precision</span> &amp; Control
+                </h2>
+                <p class="auth-hero-copy">
+                    Sign in to access your customer reservations, interactive 3D floor explorer, owner facility management, or platform governance dashboard.
+                </p>
+
+                <div class="auth-feature-grid">
+                    <div class="auth-feature-item">
+                        <strong>3D Floor Explorer</strong>
+                        <span>Inspect live slot coordinates, EV bays, and indoor routes.</span>
+                    </div>
+                    <div class="auth-feature-item">
+                        <strong>QR Digital Passes</strong>
+                        <span>Instant entry &amp; exit verification at approved gates.</span>
+                    </div>
+                </div>
+            </div>
+
+            <div style="font-size:0.84rem;color:var(--muted-on-dark);">
+                <a href="discover.html" style="color:var(--accent-bright);text-decoration:none;font-weight:600;">&larr; Browse Public Parking Discovery</a>
+            </div>
+        </aside>
+
+        <main class="auth-container">
+            <section class="auth-card">
+                <h1>Sign in to SmartPark</h1>
+                <p class="auth-subtitle">Access your customer, owner, or administrator portal.</p>
+
+                <form id="login-form">
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input id="email" type="email" required autocomplete="email" placeholder="you@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input id="password" type="password" required autocomplete="current-password" placeholder="Enter your password">
+                    </div>
+                    <button type="submit" class="btn-primary">Sign In</button>
+                </form>
+
+                <button id="logout-btn" type="button" class="btn-secondary">Sign Out</button>
+                <div id="status-msg" class="status-message" role="status" aria-live="polite"></div>
+
+                <div class="auth-links">
+                    New to SmartPark? <a href="register.html">Create an account</a>
+                </div>
+            </section>
+        </main>
+    </div>
 
     <script>
         document.addEventListener("DOMContentLoaded", function () {
+            if (window.lucide) lucide.createIcons();
             const form = document.getElementById("login-form");
             const logoutBtn = document.getElementById("logout-btn");
             const statusMsg = document.getElementById("status-msg");
@@ -47,11 +88,19 @@
                 const password = document.getElementById("password").value;
                 try {
                     const result = await window.SmartParkAuth.login(email, password);
+                    const role = (result.profile && result.profile.role ? result.profile.role : "customer").toLowerCase();
                     window.SmartParkAuth.setMessage(
                         statusMsg,
-                        "Signed in as " + result.profile.fullName + " (" + result.profile.role + ").",
+                        "Signed in as " + result.profile.fullName + " (" + role + "). Redirecting...",
                         false
                     );
+                    if (role === "admin") {
+                        window.location.href = "admin-dashboard.html";
+                    } else if (role === "owner") {
+                        window.location.href = "owner-dashboard.html";
+                    } else {
+                        window.location.href = "customer-dashboard.html";
+                    }
                 } catch (err) {
                     window.SmartParkAuth.setMessage(statusMsg, err.message, true);
                 }

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Reservations — SmartPark</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/app.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/api.js" defer></script>
+    <script src="js/reservations.js" defer></script>
+    <script src="js/ui-motion.js" defer></script>
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="customer-dashboard.html" class="brand">
+                <span class="brand-mark"><i data-lucide="square-parking" size="18"></i></span>
+                <span>SmartPark</span>
+            </a>
+            <nav class="nav-links" aria-label="Primary">
+                <a href="customer-dashboard.html">Dashboard</a>
+                <a href="discover.html">Discover Parking</a>
+                <a href="vehicles.html">My Vehicles</a>
+                <a href="reservations.html" class="active">My Reservations</a>
+            </nav>
+            <div class="nav-actions">
+                <button id="logout-btn" type="button" class="btn btn-outline">
+                    <i data-lucide="log-out" size="16"></i>
+                    <span>Sign Out</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="hero-card sp-hero-dark sp-reveal" style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;">
+            <div>
+                <div class="sp-eyebrow">Bookings &amp; Passes</div>
+                <h1 class="sp-display-title sp-interactive-title">My <span class="sp-title-accent">Reservations</span></h1>
+                <p class="subtitle">View upcoming bookings, payment status, digital QR passes, and manage cancellations.</p>
+            </div>
+            <a href="discover.html" class="btn btn-primary">Find Parking</a>
+        </section>
+
+        <section id="reservations-list" class="facility-list">
+            <div class="loading-state">Loading reservations...</div>
+        </section>
+    </main>
+</body>
+</html>

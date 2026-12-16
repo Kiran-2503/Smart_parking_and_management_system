@@ -332,7 +332,9 @@ public class OwnerStructureRepository {
         String sql =
                 "SELECT id, section_id, slot_number, slot_type::text AS slot_type, compatible_vehicle_types, " +
                 "       status::text AS status, pos_x, pos_y, pos_z, rotation_y, width, length, " +
-                "       pricing_rule_id, created_at, updated_at " +
+                "       pricing_rule_id, has_ev_charger, charger_connector_type, charging_power_kw, " +
+                "       charging_rate_per_kwh, charger_status, is_accessible, accessibility_notes, " +
+                "       created_at, updated_at " +
                 "FROM public.parking_slots WHERE section_id = ? ORDER BY slot_number ASC";
         List<ParkingSlot> list = new ArrayList<>();
         try (Connection conn = connectionProvider.getConnection();
@@ -351,7 +353,9 @@ public class OwnerStructureRepository {
         String sql =
                 "SELECT id, section_id, slot_number, slot_type::text AS slot_type, compatible_vehicle_types, " +
                 "       status::text AS status, pos_x, pos_y, pos_z, rotation_y, width, length, " +
-                "       pricing_rule_id, created_at, updated_at " +
+                "       pricing_rule_id, has_ev_charger, charger_connector_type, charging_power_kw, " +
+                "       charging_rate_per_kwh, charger_status, is_accessible, accessibility_notes, " +
+                "       created_at, updated_at " +
                 "FROM public.parking_slots WHERE id = ?";
         try (Connection conn = connectionProvider.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -366,11 +370,15 @@ public class OwnerStructureRepository {
         String sql =
                 "INSERT INTO public.parking_slots " +
                 "  (section_id, slot_number, slot_type, compatible_vehicle_types, status, " +
-                "   pos_x, pos_y, pos_z, rotation_y, width, length) " +
-                "VALUES (?, ?, ?::public.slot_type, ?, ?::public.slot_status, ?, ?, ?, ?, ?, ?) " +
+                "   pos_x, pos_y, pos_z, rotation_y, width, length, " +
+                "   has_ev_charger, charger_connector_type, charging_power_kw, charging_rate_per_kwh, " +
+                "   charger_status, is_accessible, accessibility_notes) " +
+                "VALUES (?, ?, ?::public.slot_type, ?, ?::public.slot_status, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) " +
                 "RETURNING id, section_id, slot_number, slot_type::text AS slot_type, compatible_vehicle_types, " +
                 "          status::text AS status, pos_x, pos_y, pos_z, rotation_y, width, length, " +
-                "          pricing_rule_id, created_at, updated_at";
+                "          pricing_rule_id, has_ev_charger, charger_connector_type, charging_power_kw, " +
+                "          charging_rate_per_kwh, charger_status, is_accessible, accessibility_notes, " +
+                "          created_at, updated_at";
         try (Connection conn = connectionProvider.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setObject(1, sectionId);
@@ -385,6 +393,13 @@ public class OwnerStructureRepository {
             ps.setBigDecimal(9, req.getRotationY());
             ps.setBigDecimal(10, req.getWidth());
             ps.setBigDecimal(11, req.getLength());
+            ps.setBoolean(12, req.isHasEvCharger());
+            setNullableString(ps, 13, req.getChargerConnectorType());
+            ps.setBigDecimal(14, req.getChargingPowerKw());
+            ps.setBigDecimal(15, req.getChargingRatePerKwh());
+            setNullableString(ps, 16, req.getChargerStatus());
+            ps.setBoolean(17, req.isAccessible());
+            setNullableString(ps, 18, req.getAccessibilityNotes());
             try (ResultSet rs = ps.executeQuery()) {
                 rs.next();
                 return mapSlot(rs);
@@ -397,11 +412,15 @@ public class OwnerStructureRepository {
                 "UPDATE public.parking_slots " +
                 "SET slot_number = ?, slot_type = ?::public.slot_type, compatible_vehicle_types = ?, " +
                 "    status = ?::public.slot_status, pos_x = ?, pos_y = ?, pos_z = ?, " +
-                "    rotation_y = ?, width = ?, length = ? " +
+                "    rotation_y = ?, width = ?, length = ?, " +
+                "    has_ev_charger = ?, charger_connector_type = ?, charging_power_kw = ?, " +
+                "    charging_rate_per_kwh = ?, charger_status = ?, is_accessible = ?, accessibility_notes = ? " +
                 "WHERE id = ? " +
                 "RETURNING id, section_id, slot_number, slot_type::text AS slot_type, compatible_vehicle_types, " +
                 "          status::text AS status, pos_x, pos_y, pos_z, rotation_y, width, length, " +
-                "          pricing_rule_id, created_at, updated_at";
+                "          pricing_rule_id, has_ev_charger, charger_connector_type, charging_power_kw, " +
+                "          charging_rate_per_kwh, charger_status, is_accessible, accessibility_notes, " +
+                "          created_at, updated_at";
         try (Connection conn = connectionProvider.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, req.getSlotNumber());
@@ -415,7 +434,14 @@ public class OwnerStructureRepository {
             ps.setBigDecimal(8, req.getRotationY());
             ps.setBigDecimal(9, req.getWidth());
             ps.setBigDecimal(10, req.getLength());
-            ps.setObject(11, slotId);
+            ps.setBoolean(11, req.isHasEvCharger());
+            setNullableString(ps, 12, req.getChargerConnectorType());
+            ps.setBigDecimal(13, req.getChargingPowerKw());
+            ps.setBigDecimal(14, req.getChargingRatePerKwh());
+            setNullableString(ps, 15, req.getChargerStatus());
+            ps.setBoolean(16, req.isAccessible());
+            setNullableString(ps, 17, req.getAccessibilityNotes());
+            ps.setObject(18, slotId);
             try (ResultSet rs = ps.executeQuery()) {
                 if (!rs.next()) {
                     throw new SQLException("Slot not found for update.");
@@ -523,7 +549,7 @@ public class OwnerStructureRepository {
         List<String> vehicles = sqlArr != null && sqlArr.getArray() instanceof String[] arr
                 ? Arrays.asList(arr)
                 : List.of();
-        return new ParkingSlot(
+        ParkingSlot slot = new ParkingSlot(
                 rs.getObject("id", UUID.class),
                 rs.getObject("section_id", UUID.class),
                 rs.getString("slot_number"),
@@ -540,5 +566,13 @@ public class OwnerStructureRepository {
                 rs.getObject("created_at", OffsetDateTime.class),
                 rs.getObject("updated_at", OffsetDateTime.class)
         );
+        slot.setHasEvCharger(rs.getBoolean("has_ev_charger"));
+        slot.setChargerConnectorType(rs.getString("charger_connector_type"));
+        slot.setChargingPowerKw(rs.getBigDecimal("charging_power_kw"));
+        slot.setChargingRatePerKwh(rs.getBigDecimal("charging_rate_per_kwh"));
+        slot.setChargerStatus(rs.getString("charger_status"));
+        slot.setAccessible(rs.getBoolean("is_accessible"));
+        slot.setAccessibilityNotes(rs.getString("accessibility_notes"));
+        return slot;
     }
 }

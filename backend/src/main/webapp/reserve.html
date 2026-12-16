@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reserve Parking Slot — SmartPark</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/app.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/api.js" defer></script>
+    <script src="js/reserve.js" defer></script>
+    <script src="js/ui-motion.js" defer></script>
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="customer-dashboard.html" class="brand">
+                <span class="brand-mark"><i data-lucide="square-parking" size="18"></i></span>
+                <span>SmartPark</span>
+            </a>
+            <nav class="nav-links" aria-label="Primary">
+                <a href="customer-dashboard.html">Dashboard</a>
+                <a href="discover.html">Discover Parking</a>
+                <a href="vehicles.html">My Vehicles</a>
+                <a href="reservations.html">My Reservations</a>
+            </nav>
+            <div class="nav-actions">
+                <a id="back-explorer-link" href="discover.html" class="btn btn-outline">Back to Explorer</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section id="reserve-card" class="card sp-reveal" style="max-width:680px;margin:0 auto;">
+            <div class="sp-eyebrow">Slot Booking</div>
+            <h1 class="sp-section-title sp-interactive-title" style="margin-bottom:8px;">Confirm Your <span class="sp-title-accent">Reservation</span></h1>
+            <p id="reserve-slot-summary" class="subtitle" style="margin-bottom:20px;">Loading slot details...</p>
+
+            <form id="reserve-form">
+                <div style="margin-bottom:16px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                        <label for="res-vehicle" style="font-weight:600;">Select Vehicle *</label>
+                        <button id="toggle-quick-vehicle-btn" type="button" class="btn btn-outline" style="padding:4px 10px;font-size:0.8rem;">+ Add Vehicle</button>
+                    </div>
+                    <select id="res-vehicle" class="select" style="width:100%;" required></select>
+                </div>
+
+                <div id="quick-vehicle-box" class="card" style="display:none;background:var(--surface-muted);padding:14px;margin-bottom:16px;">
+                    <div class="grid-2" style="gap:10px;">
+                        <input id="qv-reg" class="input" type="text" placeholder="Registration (e.g. KA01AB1234)">
+                        <select id="qv-type" class="select">
+                            <option value="CAR">CAR</option>
+                            <option value="TWO_WHEELER">TWO_WHEELER</option>
+                            <option value="SUV">SUV</option>
+                            <option value="EV">EV</option>
+                            <option value="VAN">VAN</option>
+                            <option value="TRUCK">TRUCK</option>
+                        </select>
+                    </div>
+                    <button id="qv-save-btn" type="button" class="btn btn-primary" style="margin-top:10px;">Save &amp; Select Vehicle</button>
+                </div>
+
+                <div class="grid-2" style="margin-bottom:16px;">
+                    <div>
+                        <label for="res-date" style="display:block;font-weight:600;margin-bottom:6px;">Date *</label>
+                        <input id="res-date" class="input" style="width:100%;" type="date" required>
+                    </div>
+                    <div>
+                        <label for="res-start-time" style="display:block;font-weight:600;margin-bottom:6px;">Start Time *</label>
+                        <input id="res-start-time" class="input" style="width:100%;" type="time" required>
+                    </div>
+                </div>
+
+                <div style="margin-bottom:16px;">
+                    <label for="res-duration" style="display:block;font-weight:600;margin-bottom:6px;">Duration *</label>
+                    <select id="res-duration" class="select" style="width:100%;">
+                        <option value="60">1 hour</option>
+                        <option value="120" selected>2 hours</option>
+                        <option value="180">3 hours</option>
+                        <option value="240">4 hours</option>
+                        <option value="480">8 hours</option>
+                        <option value="720">12 hours</option>
+                    </select>
+                </div>
+
+                <div style="margin-bottom:16px;">
+                    <label for="res-notes" style="display:block;font-weight:600;margin-bottom:6px;">Notes (Optional)</label>
+                    <input id="res-notes" class="input" style="width:100%;" type="text" placeholder="Any arrival notes...">
+                </div>
+
+                <button id="confirm-reserve-btn" type="submit" class="btn btn-primary" style="width:100%;">
+                    Confirm Reservation
+                </button>
+                <p id="reserve-feedback" class="subtitle" style="margin-top:12px;" role="status" aria-live="polite"></p>
+            </form>
+        </section>
+
+        <section id="confirmation-card" class="card" style="max-width:640px;margin:0 auto;display:none;">
+            <span class="badge badge-green" style="margin-bottom:10px;">CONFIRMED</span>
+            <h1 style="margin:0 0 8px;font-size:1.5rem;">Reservation Confirmed</h1>
+            <p class="subtitle" style="margin-bottom:18px;">Your parking slot is reserved.</p>
+            <div id="confirmation-details" style="margin-bottom:20px;"></div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <a href="reservations.html" class="btn btn-primary">View My Reservations</a>
+                <a href="discover.html" class="btn btn-outline">Discover More</a>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

@@ -48,7 +48,9 @@ public class ParkingLayoutRepository {
                 "       psec.layout_info::text AS layout_info, psec.display_order, " +
                 "       psl.id AS slot_id, psl.slot_number, psl.slot_type::text AS slot_type, " +
                 "       psl.compatible_vehicle_types, psl.status::text AS status, " +
-                "       psl.pos_x, psl.pos_y, psl.pos_z, psl.rotation_y, psl.width, psl.length " +
+                "       psl.pos_x, psl.pos_y, psl.pos_z, psl.rotation_y, psl.width, psl.length, " +
+                "       psl.has_ev_charger, psl.charger_connector_type, psl.charging_power_kw, " +
+                "       psl.charging_rate_per_kwh, psl.charger_status, psl.is_accessible, psl.accessibility_notes " +
                 "FROM public.parking_sections psec " +
                 "LEFT JOIN public.parking_slots psl ON psl.section_id = psec.id " +
                 "WHERE psec.floor_id = ? " +
@@ -102,7 +104,7 @@ public class ParkingLayoutRepository {
 
                     UUID slotId = rs.getObject("slot_id", UUID.class);
                     if (slotId != null) {
-                        acc.slots.add(new SlotDto(
+                        SlotDto slotDto = new SlotDto(
                                 slotId,
                                 sectionId,
                                 rs.getString("slot_number"),
@@ -115,7 +117,15 @@ public class ParkingLayoutRepository {
                                 rs.getBigDecimal("rotation_y"),
                                 rs.getBigDecimal("width"),
                                 rs.getBigDecimal("length")
-                        ));
+                        );
+                        slotDto.setHasEvCharger(rs.getBoolean("has_ev_charger"));
+                        slotDto.setChargerConnectorType(rs.getString("charger_connector_type"));
+                        slotDto.setChargingPowerKw(rs.getBigDecimal("charging_power_kw"));
+                        slotDto.setChargingRatePerKwh(rs.getBigDecimal("charging_rate_per_kwh"));
+                        slotDto.setChargerStatus(rs.getString("charger_status"));
+                        slotDto.setAccessible(rs.getBoolean("is_accessible"));
+                        slotDto.setAccessibilityNotes(rs.getString("accessibility_notes"));
+                        acc.slots.add(slotDto);
                     }
                 }
             }

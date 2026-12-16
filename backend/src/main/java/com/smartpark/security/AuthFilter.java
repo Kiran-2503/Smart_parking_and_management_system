@@ -124,6 +124,9 @@ public class AuthFilter implements Filter {
         return "GET".equalsIgnoreCase(method)
                 && ("/api/facilities".equals(path)
                 || path.startsWith("/api/facilities/")
-                || path.startsWith("/api/floors/"));
+                || path.startsWith("/api/floors/")
+                || "/api/reviews".equals(path)
+                || "/api/recommendations".equals(path)
+                || "/api/navigation/route".equals(path));
     }
 }

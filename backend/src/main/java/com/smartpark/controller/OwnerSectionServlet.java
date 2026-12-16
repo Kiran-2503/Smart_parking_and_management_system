@@ -129,7 +129,7 @@ public class OwnerSectionServlet extends HttpServlet {
 
     static SlotRequestDto parseSlotRequest(HttpServletRequest request) throws IOException {
         Map<String, Object> map = JsonRequestUtil.parseJsonObject(JsonRequestUtil.readBody(request));
-        return new SlotRequestDto(
+        SlotRequestDto dto = new SlotRequestDto(
                 JsonRequestUtil.getString(map, "slotNumber"),
                 JsonRequestUtil.getString(map, "slotType"),
                 JsonRequestUtil.getStringList(map, "compatibleVehicleTypes"),
@@ -141,5 +141,13 @@ public class OwnerSectionServlet extends HttpServlet {
                 JsonRequestUtil.getBigDecimal(map, "width"),
                 JsonRequestUtil.getBigDecimal(map, "length")
         );
+        dto.setHasEvCharger(Boolean.TRUE.equals(JsonRequestUtil.getBoolean(map, "hasEvCharger")));
+        dto.setChargerConnectorType(JsonRequestUtil.getString(map, "chargerConnectorType"));
+        dto.setChargingPowerKw(JsonRequestUtil.getBigDecimal(map, "chargingPowerKw"));
+        dto.setChargingRatePerKwh(JsonRequestUtil.getBigDecimal(map, "chargingRatePerKwh"));
+        dto.setChargerStatus(JsonRequestUtil.getString(map, "chargerStatus"));
+        dto.setAccessible(Boolean.TRUE.equals(JsonRequestUtil.getBoolean(map, "isAccessible")));
+        dto.setAccessibilityNotes(JsonRequestUtil.getString(map, "accessibilityNotes"));
+        return dto;
     }
 }

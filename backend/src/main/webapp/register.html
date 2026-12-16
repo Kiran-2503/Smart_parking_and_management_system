@@ -4,49 +4,90 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Register — SmartPark</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/auth.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/auth.js" defer></script>
 </head>
 <body>
-    <main class="auth-container">
-        <section class="auth-card">
-            <h1>Create a SmartPark Account</h1>
-            <p class="auth-subtitle">Register as a customer or parking facility owner.</p>
-
-            <form id="register-form">
-                <div class="form-group">
-                    <label for="full-name">Full Name</label>
-                    <input id="full-name" type="text" required autocomplete="name">
-                </div>
-                <div class="form-group">
-                    <label for="email">Email</label>
-                    <input id="email" type="email" required autocomplete="email">
-                </div>
-                <div class="form-group">
-                    <label for="password">Password</label>
-                    <input id="password" type="password" required minlength="6" autocomplete="new-password">
-                </div>
-                <div class="form-group">
-                    <label for="role">Account Type</label>
-                    <select id="role" required>
-                        <option value="customer">Customer</option>
-                        <option value="owner">Parking Owner</option>
-                    </select>
-                </div>
-                <button type="submit" class="btn-primary">Create Account</button>
-            </form>
-
-            <div id="status-msg" class="status-message" role="status" aria-live="polite"></div>
-
-            <div class="auth-links">
-                Already have an account? <a href="login.html">Sign in</a>
+    <div class="auth-split">
+        <aside class="auth-showcase">
+            <div>
+                <a href="discover.html" class="auth-brand">
+                    <span class="auth-brand-mark"><i data-lucide="square-parking" size="20"></i></span>
+                    <span>SmartPark</span>
+                </a>
             </div>
-        </section>
-    </main>
+
+            <div>
+                <p class="auth-eyebrow">Join SmartPark</p>
+                <h2 class="auth-hero-title">
+                    Built For <span class="sp-title-accent">Drivers</span> &amp; Operators
+                </h2>
+                <p class="auth-hero-copy">
+                    Create a customer account to reserve 3D-mapped parking slots, or register as a parking owner to manage multi-storey facilities and live analytics.
+                </p>
+
+                <div class="auth-feature-grid">
+                    <div class="auth-feature-item">
+                        <strong>Customer Account</strong>
+                        <span>Save vehicles, book slots, and unlock digital QR passes.</span>
+                    </div>
+                    <div class="auth-feature-item">
+                        <strong>Parking Owner</strong>
+                        <span>Configure floors, sections, EV bays, and gate scanning.</span>
+                    </div>
+                </div>
+            </div>
+
+            <div style="font-size:0.84rem;color:var(--muted-on-dark);">
+                <a href="discover.html" style="color:var(--accent-bright);text-decoration:none;font-weight:600;">&larr; Browse Public Parking Discovery</a>
+            </div>
+        </aside>
+
+        <main class="auth-container">
+            <section class="auth-card">
+                <h1>Create a SmartPark Account</h1>
+                <p class="auth-subtitle">Register as a customer or parking facility owner.</p>
+
+                <form id="register-form">
+                    <div class="form-group">
+                        <label for="full-name">Full Name</label>
+                        <input id="full-name" type="text" required autocomplete="name" placeholder="Your full name">
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input id="email" type="email" required autocomplete="email" placeholder="you@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input id="password" type="password" required minlength="6" autocomplete="new-password" placeholder="At least 6 characters">
+                    </div>
+                    <div class="form-group">
+                        <label for="role">Account Type</label>
+                        <select id="role" required>
+                            <option value="customer">Customer</option>
+                            <option value="owner">Parking Owner</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-primary">Create Account</button>
+                </form>
+
+                <div id="status-msg" class="status-message" role="status" aria-live="polite"></div>
+
+                <div class="auth-links">
+                    Already have an account? <a href="login.html">Sign in</a>
+                </div>
+            </section>
+        </main>
+    </div>
 
     <script>
         document.addEventListener("DOMContentLoaded", function () {
+            if (window.lucide) lucide.createIcons();
             const form = document.getElementById("register-form");
             const statusMsg = document.getElementById("status-msg");
 
@@ -58,12 +99,20 @@
                 const role = document.getElementById("role").value;
 
                 try {
-                    await window.SmartParkAuth.register(email, password, fullName, role);
-                    window.SmartParkAuth.setMessage(
-                        statusMsg,
-                        "Registration successful. Check your email if confirmation is enabled.",
-                        false
-                    );
+                    const data = await window.SmartParkAuth.register(email, password, fullName, role);
+                    if (data && data.session && data.session.access_token) {
+                        window.SmartParkAuth.setMessage(statusMsg, "Registration successful. Redirecting...", false);
+                        window.location.href = role === "owner" ? "owner-dashboard.html" : "customer-dashboard.html";
+                    } else {
+                        window.SmartParkAuth.setMessage(
+                            statusMsg,
+                            "Registration successful. Check your email if confirmation is enabled. Redirecting to sign in...",
+                            false
+                        );
+                        setTimeout(function () {
+                            window.location.href = "login.html";
+                        }, 1500);
+                    }
                 } catch (err) {
                     window.SmartParkAuth.setMessage(statusMsg, err.message, true);
                 }

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics &amp; Revenue — SmartPark Owner</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/app.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/api.js" defer></script>
+    <script src="js/owner-analytics.js" defer></script>
+    <script src="js/ui-motion.js" defer></script>
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="owner-dashboard.html" class="brand">
+                <span class="brand-mark"><i data-lucide="square-parking" size="18"></i></span>
+                <span>SmartPark Owner</span>
+            </a>
+            <nav class="nav-links" aria-label="Primary">
+                <a href="owner-dashboard.html">Dashboard</a>
+                <a href="owner-facility.html">Add Facility</a>
+                <a href="owner-scanner.html">Entry/Exit Scanner</a>
+                <a href="owner-analytics.html" class="active">Analytics &amp; Revenue</a>
+            </nav>
+            <div class="nav-actions">
+                <button id="export-csv-btn" type="button" class="btn btn-outline">Export CSV</button>
+                <button type="button" class="btn btn-outline" onclick="window.print()">Print</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="hero-card sp-hero-dark sp-reveal">
+            <div class="sp-eyebrow">Financial &amp; Occupancy Telemetry</div>
+            <h1 class="sp-display-title sp-interactive-title">Analytics &amp; <span class="sp-title-accent">Revenue</span></h1>
+            <p class="subtitle">Real-time operational metrics, revenue trends, and facility performance.</p>
+
+            <div class="filters-bar" style="margin-bottom:0;">
+                <select id="ana-facility" class="select">
+                    <option value="">All Facilities</option>
+                </select>
+                <select id="ana-preset" class="select">
+                    <option value="today">Today</option>
+                    <option value="7">Last 7 days</option>
+                    <option value="30" selected>Last 30 days</option>
+                    <option value="90">Last 90 days</option>
+                    <option value="custom">Custom range</option>
+                </select>
+                <input id="ana-start" class="input" type="date" style="max-width:160px;">
+                <input id="ana-end" class="input" type="date" style="max-width:160px;">
+                <button id="ana-apply-btn" type="button" class="btn btn-primary">Apply</button>
+            </div>
+        </section>
+
+        <section class="grid-3" style="margin-bottom:24px;">
+            <div class="card"><div class="stat-label">Period Revenue</div><div id="kpi-total-rev" class="stat-value">-</div></div>
+            <div class="card"><div class="stat-label">Today's Revenue</div><div id="kpi-today-rev" class="stat-value">-</div></div>
+            <div class="card"><div class="stat-label">Monthly Revenue</div><div id="kpi-month-rev" class="stat-value">-</div></div>
+            <div class="card"><div class="stat-label">Total Reservations</div><div id="kpi-total-res" class="stat-value">-</div></div>
+            <div class="card"><div class="stat-label">Active Sessions</div><div id="kpi-active-sess" class="stat-value">-</div></div>
+            <div class="card"><div class="stat-label">Occupancy Rate</div><div id="kpi-occupancy" class="stat-value">-</div></div>
+        </section>
+
+        <section class="grid-2" style="margin-bottom:24px;">
+            <article class="card"><h3 style="margin-top:0;">Daily Revenue (INR)</h3><canvas id="chart-revenue"></canvas></article>
+            <article class="card"><h3 style="margin-top:0;">Daily Reservations</h3><canvas id="chart-reservations"></canvas></article>
+            <article class="card"><h3 style="margin-top:0;">Peak Parking Hours</h3><canvas id="chart-peak-hours"></canvas></article>
+            <article class="card"><h3 style="margin-top:0;">Payment Methods</h3><canvas id="chart-payment-methods"></canvas></article>
+        </section>
+
+        <section class="card">
+            <h2 style="margin-top:0;font-size:1.2rem;">Facility Performance Report</h2>
+            <div id="facility-perf-table"></div>
+        </section>
+    </main>
+</body>
+</html>

@@ -4,10 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Customer Dashboard — SmartPark</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/app.css">
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/api.js" defer></script>
+    <script src="js/ui-motion.js" defer></script>
 </head>
 <body>
     <header class="site-header">
@@ -19,6 +23,8 @@
             <nav class="nav-links" aria-label="Primary">
                 <a href="customer-dashboard.html" class="active">Dashboard</a>
                 <a href="discover.html">Discover Parking</a>
+                <a href="vehicles.html">My Vehicles</a>
+                <a href="reservations.html">My Reservations</a>
             </nav>
             <div class="nav-actions">
                 <span id="user-badge" class="badge">Loading...</span>
@@ -31,8 +37,9 @@
     </header>
 
     <main class="container">
-        <section class="hero-card">
-            <h1 id="welcome-heading">Welcome to SmartPark</h1>
+        <section class="hero-card sp-hero-dark sp-reveal">
+            <div class="sp-eyebrow">Customer Command Center</div>
+            <h1 id="welcome-heading" class="sp-display-title sp-interactive-title">Welcome to <span class="sp-title-accent">SmartPark</span></h1>
             <p class="subtitle">Find nearby parking facilities, inspect 3D floor layouts, and check live slot availability.</p>
 
             <form id="dashboard-search-form" class="search-bar">
@@ -49,15 +56,33 @@
             </form>
         </section>
 
-        <section class="grid-2">
+        <section class="grid-2 sp-reveal">
             <article class="card">
-                <h2 style="margin-top:0;font-size:1.1rem;display:flex;align-items:center;gap:8px;">
-                    <i data-lucide="bookmark" size="18"></i>
-                    <span>Saved Parking</span>
-                </h2>
-                <div class="empty-state">
-                    <p style="margin:0 0 10px;">You have no saved parking facilities yet.</p>
-                    <a href="discover.html" class="btn btn-outline">Browse Facilities</a>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                    <h2 style="margin:0;font-size:1.1rem;display:flex;align-items:center;gap:8px;">
+                        <i data-lucide="sparkles" size="18"></i>
+                        <span>Recommended for You</span>
+                    </h2>
+                    <button id="refresh-rec-btn" type="button" class="btn btn-outline" style="padding:5px 10px;font-size:0.82rem;">Refresh</button>
+                </div>
+                <div id="recommended-list" class="facility-list">
+                    <div class="loading-state">Loading recommendations...</div>
+                </div>
+            </article>
+
+            <article class="card">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                    <h2 style="margin:0;font-size:1.1rem;display:flex;align-items:center;gap:8px;">
+                        <i data-lucide="car" size="18"></i>
+                        <span>My Vehicles</span>
+                    </h2>
+                    <div style="display:flex;gap:8px;">
+                        <a href="vehicles.html" class="btn btn-primary" style="padding:5px 10px;font-size:0.82rem;">Add Vehicle</a>
+                        <a href="vehicles.html" class="btn btn-outline" style="padding:5px 10px;font-size:0.82rem;">Manage Vehicles</a>
+                    </div>
+                </div>
+                <div id="dashboard-vehicles-list" class="facility-list">
+                    <div class="loading-state">Loading vehicles...</div>
                 </div>
             </article>
 
@@ -96,6 +121,16 @@
                 return;
             }
 
+            const role = (authState.profile.role || "").toLowerCase();
+            if (role === "admin") {
+                window.location.href = "admin-dashboard.html";
+                return;
+            }
+            if (role === "owner") {
+                window.location.href = "owner-dashboard.html";
+                return;
+            }
+
             welcomeHeading.textContent = "Welcome back, " + authState.profile.fullName;
             userBadge.textContent = authState.profile.role.toUpperCase();
 
@@ -115,6 +150,73 @@
                 }
                 window.location.href = "login.html";
             });
+
+            async function loadRecommendations() {
+                const recEl = document.getElementById("recommended-list");
+                try {
+                    const data = await window.SmartParkApi.getRecommendations({ limit: 3 });
+                    const items = data.items || [];
+                    if (items.length === 0) {
+                        recEl.innerHTML = '<div class="empty-state">No available facilities to recommend right now.</div>';
+                        return;
+                    }
+                    recEl.innerHTML = items.map(function (r) {
+                        return (
+                            '<div class="facility-card" style="padding:12px 14px;">' +
+                            '  <div class="facility-card-header">' +
+                            '    <strong>' + r.name + '</strong>' +
+                                 (r.bestMatch ? '<span class="badge badge-green">Best Match</span>' : '') +
+                            '  </div>' +
+                            '  <p class="subtitle" style="font-size:0.84rem;margin:4px 0 8px;">' + (r.reasons || []).join(" · ") + '</p>' +
+                            '  <a class="btn btn-outline" style="padding:5px 10px;font-size:0.82rem;" href="facility.html?id=' + encodeURIComponent(r.facilityId) + '">View Facility</a>' +
+                            '</div>'
+                        );
+                    }).join("");
+                } catch (err) {
+                    recEl.innerHTML = '<div class="error-state">Unable to load recommendations.</div>';
+                }
+            }
+
+            document.getElementById("refresh-rec-btn").addEventListener("click", loadRecommendations);
+            loadRecommendations();
+
+            async function loadDashboardVehicles() {
+                const el = document.getElementById("dashboard-vehicles-list");
+                try {
+                    const data = await window.SmartParkApi.listVehicles(authState.session.access_token);
+                    const items = data.items || [];
+                    if (items.length === 0) {
+                        el.innerHTML =
+                            '<div class="empty-state">' +
+                            '  <p style="margin:0 0 10px;">No vehicles registered yet.</p>' +
+                            '  <a href="vehicles.html" class="btn btn-outline">Add Vehicle</a>' +
+                            '</div>';
+                        return;
+                    }
+                    el.innerHTML = items.slice(0, 3).map(function (v) {
+                        const details = [v.make, v.model].filter(Boolean).join(" ");
+                        return (
+                            '<div class="facility-card" style="padding:10px 12px;">' +
+                            '  <div class="facility-card-header">' +
+                            '    <div>' +
+                            '      <strong>' + v.registrationNumber + '</strong>' +
+                                   (details ? '<p class="subtitle" style="font-size:0.82rem;margin:2px 0 0;">' + details + '</p>' : '') +
+                            '    </div>' +
+                            '    <div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+                                   (v.isDefault ? '<span class="badge badge-green">Default</span>' : '') +
+                                   (v.isEv ? '<span class="badge">EV</span>' : '') +
+                            '      <span class="badge">' + v.vehicleType + '</span>' +
+                            '    </div>' +
+                            '  </div>' +
+                            '</div>'
+                        );
+                    }).join("");
+                } catch (err) {
+                    el.innerHTML = '<div class="error-state">Unable to load vehicles.</div>';
+                }
+            }
+
+            loadDashboardVehicles();
         });
     </script>
 </body>

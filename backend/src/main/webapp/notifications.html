@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notification Center — SmartPark</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/app.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/api.js" defer></script>
+    <script src="js/notifications.js" defer></script>
+    <script src="js/ui-motion.js" defer></script>
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="customer-dashboard.html" class="brand">
+                <span class="brand-mark"><i data-lucide="square-parking" size="18"></i></span>
+                <span>SmartPark</span>
+            </a>
+            <nav class="nav-links" aria-label="Primary">
+                <a href="customer-dashboard.html">Dashboard</a>
+                <a href="notifications.html" class="active">Notifications</a>
+            </nav>
+            <div class="nav-actions">
+                <button id="mark-all-read-btn" type="button" class="btn btn-outline">Mark All Read</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="hero-card sp-hero-dark sp-reveal">
+            <div class="sp-eyebrow">Alerts &amp; Updates</div>
+            <h1 class="sp-display-title sp-interactive-title">Notification <span class="sp-title-accent">Center</span></h1>
+            <p class="subtitle">Stay updated on reservations, payments, facility approvals, and reviews.</p>
+            <div class="filters-bar" style="margin-bottom:0;">
+                <select id="notif-category" class="select">
+                    <option value="">All Categories</option>
+                    <option value="RESERVATION">Reservations</option>
+                    <option value="PAYMENT">Payments</option>
+                    <option value="FACILITY">Facilities</option>
+                    <option value="REVIEW">Reviews</option>
+                    <option value="SYSTEM">System</option>
+                </select>
+                <span id="unread-badge" class="badge badge-green">0 unread</span>
+            </div>
+        </section>
+
+        <section id="notifications-list" class="facility-list">
+            <div class="loading-state">Loading notifications...</div>
+        </section>
+    </main>
+</body>
+</html>

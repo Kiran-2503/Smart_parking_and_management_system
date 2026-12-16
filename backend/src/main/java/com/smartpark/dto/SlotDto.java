@@ -22,6 +22,13 @@ public final class SlotDto {
     private final BigDecimal rotationY;
     private final BigDecimal width;
     private final BigDecimal length;
+    private boolean hasEvCharger;
+    private String chargerConnectorType;
+    private BigDecimal chargingPowerKw;
+    private BigDecimal chargingRatePerKwh;
+    private String chargerStatus;
+    private boolean isAccessible;
+    private String accessibilityNotes;
 
     public SlotDto(UUID id, UUID sectionId, String slotNumber, String slotType,
                    List<String> compatibleVehicleTypes, String status,
@@ -55,4 +62,18 @@ public final class SlotDto {
     public BigDecimal getRotationY() { return rotationY; }
     public BigDecimal getWidth() { return width; }
     public BigDecimal getLength() { return length; }
+    public boolean isHasEvCharger() { return hasEvCharger; }
+    public void setHasEvCharger(boolean hasEvCharger) { this.hasEvCharger = hasEvCharger; }
+    public String getChargerConnectorType() { return chargerConnectorType; }
+    public void setChargerConnectorType(String chargerConnectorType) { this.chargerConnectorType = chargerConnectorType; }
+    public BigDecimal getChargingPowerKw() { return chargingPowerKw; }
+    public void setChargingPowerKw(BigDecimal chargingPowerKw) { this.chargingPowerKw = chargingPowerKw; }
+    public BigDecimal getChargingRatePerKwh() { return chargingRatePerKwh; }
+    public void setChargingRatePerKwh(BigDecimal chargingRatePerKwh) { this.chargingRatePerKwh = chargingRatePerKwh; }
+    public String getChargerStatus() { return chargerStatus; }
+    public void setChargerStatus(String chargerStatus) { this.chargerStatus = chargerStatus; }
+    public boolean isAccessible() { return isAccessible; }
+    public void setAccessible(boolean accessible) { isAccessible = accessible; }
+    public String getAccessibilityNotes() { return accessibilityNotes; }
+    public void setAccessibilityNotes(String accessibilityNotes) { this.accessibilityNotes = accessibilityNotes; }
 }

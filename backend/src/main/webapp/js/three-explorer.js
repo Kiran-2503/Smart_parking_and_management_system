@@ -62,6 +62,8 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
         const params = new URLSearchParams(window.location.search);
         const facilityId = params.get("facilityId");
         const initialFloorId = params.get("floorId");
+        const navSlotId = params.get("slotId");
+        const autoNavigate = params.get("navigate") === "1";
 
         if (!facilityId) {
             showOverlay("Missing facilityId parameter. Return to Discover Parking and select a facility.");
@@ -100,6 +102,8 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
                 currentFloorId = initialFloorId;
                 viewMode = "floor";
                 await loadAndRenderFloor(initialFloorId);
+            } else if (autoNavigate && navSlotId) {
+                await loadNavigationRoute(navSlotId, false);
             } else {
                 viewMode = "overview";
                 renderBuildingOverview();
@@ -585,6 +589,27 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
     function renderSlotDetails(slot, sectionName) {
         const compatible = (slot.compatibleVehicleTypes || []).join(", ") || "None";
+        const facilityId = facilityData ? facilityData.id : "";
+        const reserveCta = slot.status === "AVAILABLE" && facilityId
+            ? '<div style="margin-top:14px;">' +
+              '  <a href="reserve.html?facilityId=' + encodeURIComponent(facilityId) +
+              '&floorId=' + encodeURIComponent(currentFloorId || "") +
+              '&slotId=' + encodeURIComponent(slot.id) +
+              '&slotNumber=' + encodeURIComponent(slot.slotNumber) +
+              '" class="exp-btn active" style="width:100%;justify-content:center;text-decoration:none;">Reserve This Slot</a>' +
+              '</div>'
+            : "";
+
+        const evRow = slot.hasEvCharger
+            ? '<div class="slot-detail-row"><span class="slot-detail-key">EV Charger</span><span>' +
+              escapeHtml(slot.chargerConnectorType || "TYPE_2") + ' · ' +
+              (slot.chargingPowerKw || 7.4) + ' kW (' + escapeHtml(slot.chargerStatus || "OPERATIONAL") + ')</span></div>'
+            : "";
+        const accRow = slot.isAccessible
+            ? '<div class="slot-detail-row"><span class="slot-detail-key">Accessibility</span><span>' +
+              escapeHtml(slot.accessibilityNotes || "Accessible slot") + '</span></div>'
+            : "";
+
         slotDetailPanelEl.innerHTML =
             '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">' +
             '  <strong style="font-size:1.15rem;">Slot ' + escapeHtml(slot.slotNumber) + '</strong>' +
@@ -593,7 +618,10 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
             '<div class="slot-detail-row"><span class="slot-detail-key">Section</span><span>' + escapeHtml(sectionName) + '</span></div>' +
             '<div class="slot-detail-row"><span class="slot-detail-key">Slot Type</span><span>' + escapeHtml(slot.slotType) + '</span></div>' +
             '<div class="slot-detail-row"><span class="slot-detail-key">Compatible Vehicles</span><span>' + escapeHtml(compatible) + '</span></div>' +
-            '<div class="slot-detail-row"><span class="slot-detail-key">Dimensions</span><span>' + slot.width + 'm × ' + slot.length + 'm</span></div>';
+            '<div class="slot-detail-row"><span class="slot-detail-key">Dimensions</span><span>' + slot.width + 'm × ' + slot.length + 'm</span></div>' +
+            evRow +
+            accRow +
+            reserveCta;
     }
 
     function render2DOverview(floors) {
@@ -775,6 +803,67 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
         const url = new URL(window.location.href);
         url.searchParams.set("floorId", floorId);
         window.history.replaceState({}, "", url.toString());
+    }
+
+    async function loadNavigationRoute(slotId, accessibleOnly) {
+        try {
+            const route = await window.SmartParkApi.getNavigationRoute(slotId, accessibleOnly);
+            if (!route.available) {
+                viewMode = "overview";
+                renderBuildingOverview();
+                slotDetailPanelEl.innerHTML =
+                    '<p class="exp-subtitle" style="margin:0;">' + escapeHtml(route.message) + '</p>';
+                return;
+            }
+            if (route.destinationFloorId) {
+                viewMode = "floor";
+                await loadAndRenderFloor(route.destinationFloorId);
+            }
+            renderNavigationPath3D(route);
+        } catch (err) {
+            console.error("[SmartPark3D] Navigation error:", err);
+        }
+    }
+
+    function renderNavigationPath3D(route) {
+        const floorWaypoints = (route.waypoints || []).filter(function (w) {
+            return w.floorId === currentFloorId;
+        });
+        if (floorWaypoints.length >= 2 && contentGroup && !force2D && webglSupported) {
+            const points = floorWaypoints.map(function (w) {
+                return new THREE.Vector3(Number(w.posX), Number(w.posY) + 0.35, Number(w.posZ));
+            });
+            const lineGeo = new THREE.BufferGeometry().setFromPoints(points);
+            const lineMat = new THREE.LineBasicMaterial({ color: 0x38bdf8 });
+            contentGroup.add(new THREE.Line(lineGeo, lineMat));
+
+            points.forEach(function (pt, idx) {
+                const markerGeo = new THREE.SphereGeometry(idx === points.length - 1 ? 0.35 : 0.2, 12, 12);
+                const markerMat = new THREE.MeshBasicMaterial({
+                    color: idx === points.length - 1 ? 0x2ea064 : 0x38bdf8
+                });
+                const marker = new THREE.Mesh(markerGeo, markerMat);
+                marker.position.copy(pt);
+                contentGroup.add(marker);
+            });
+        }
+
+        const stepsHtml = (route.instructions || []).map(function (step) {
+            return '<li style="margin-bottom:6px;">' + escapeHtml(step) + '</li>';
+        }).join("");
+
+        slotDetailPanelEl.innerHTML =
+            '<div style="margin-bottom:10px;"><strong>Indoor Navigation</strong>' +
+            ' <span class="badge">' + route.totalDistance + ' m</span></div>' +
+            '<ol style="padding-left:18px;margin:0 0 12px;font-size:0.86rem;">' + stepsHtml + '</ol>' +
+            '<button id="reset-nav-btn" type="button" class="exp-btn" style="width:100%;justify-content:center;">Reset Navigation</button>';
+
+        const resetBtn = document.getElementById("reset-nav-btn");
+        if (resetBtn) {
+            resetBtn.addEventListener("click", function () {
+                if (currentFloorId) loadAndRenderFloor(currentFloorId);
+            });
+        }
     }
 
     function escapeHtml(str) {

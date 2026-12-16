@@ -3,6 +3,11 @@
 
     let authState = null;
     let facilityId = null;
+    let selectedSectionId = null;
+    let selectedFloorId = null;
+    let selectedSectionName = "";
+    let editingSlotId = null;
+    let currentSlots = [];
 
     document.addEventListener("DOMContentLoaded", async function () {
         if (window.lucide) window.lucide.createIcons();
@@ -31,6 +36,7 @@
 
         bindFacilityForm();
         bindBuildingForm();
+        bindSlotForm();
 
         if (facilityId) {
             await loadExistingFacility();
@@ -159,8 +165,11 @@
                     const sections = sData.items || [];
                     const sectionsHtml = sections.map(function (sec) {
                         return (
-                            '<span class="badge" style="margin-right:6px;">' +
-                            escapeHtml(sec.name) +
+                            '<span class="badge" style="margin-right:6px;gap:6px;">' +
+                            '<button type="button" class="select-sec-btn" data-id="' + escapeHtml(sec.id) + '" ' +
+                            'data-floor-id="' + escapeHtml(fl.id) + '" data-name="' + escapeHtml(sec.name) + '" ' +
+                            'style="border:none;background:none;cursor:pointer;font-weight:600;color:var(--text);padding:0;">' +
+                            escapeHtml(sec.name) + ' (Manage Slots)</button>' +
                             ' <button type="button" class="del-sec-btn" data-id="' + escapeHtml(sec.id) + '" ' +
                             'style="border:none;background:none;cursor:pointer;color:var(--red);font-weight:700;">&times;</button>' +
                             '</span>'
@@ -277,6 +286,207 @@
                 }
             });
         });
+
+        document.querySelectorAll(".select-sec-btn").forEach(function (btn) {
+            btn.addEventListener("click", async function () {
+                selectedSectionId = btn.getAttribute("data-id");
+                selectedFloorId = btn.getAttribute("data-floor-id");
+                selectedSectionName = btn.getAttribute("data-name") || "Section";
+                resetSlotForm();
+                await loadSlotsForSelectedSection();
+            });
+        });
+    }
+
+    function bindSlotForm() {
+        const form = document.getElementById("slot-form");
+        const cancelBtn = document.getElementById("cancel-slot-edit-btn");
+        const searchInput = document.getElementById("slot-search-input");
+        const statusFilter = document.getElementById("slot-status-filter");
+
+        cancelBtn.addEventListener("click", resetSlotForm);
+        searchInput.addEventListener("input", renderSlotsList);
+        statusFilter.addEventListener("change", renderSlotsList);
+
+        form.addEventListener("submit", async function (e) {
+            e.preventDefault();
+            if (!selectedSectionId) return;
+
+            const vehicles = [];
+            document.querySelectorAll('input[name="slot-vehicle"]:checked').forEach(function (cb) {
+                vehicles.push(cb.value);
+            });
+            if (vehicles.length === 0) {
+                setSlotFeedback("Select at least one compatible vehicle type.", true);
+                return;
+            }
+
+            const payload = {
+                slotNumber: document.getElementById("slot-number").value.trim(),
+                slotType: document.getElementById("slot-type").value,
+                status: document.getElementById("slot-status").value,
+                compatibleVehicleTypes: vehicles,
+                width: Number(document.getElementById("slot-width").value),
+                length: Number(document.getElementById("slot-length").value),
+                rotationY: Number(document.getElementById("slot-rot-y").value || 0),
+                posX: Number(document.getElementById("slot-pos-x").value || 0),
+                posY: Number(document.getElementById("slot-pos-y").value || 0),
+                posZ: Number(document.getElementById("slot-pos-z").value || 0)
+            };
+
+            const token = authState.session.access_token;
+            const saveBtn = document.getElementById("save-slot-btn");
+            saveBtn.disabled = true;
+            try {
+                if (editingSlotId) {
+                    await window.SmartParkApi.updateOwnerSlot(token, editingSlotId, payload);
+                    setSlotFeedback("Slot updated.", false);
+                } else {
+                    await window.SmartParkApi.createOwnerSlot(token, selectedSectionId, payload);
+                    setSlotFeedback("Slot created.", false);
+                }
+                resetSlotForm();
+                await loadSlotsForSelectedSection();
+            } catch (err) {
+                setSlotFeedback(err.message || "Failed to save slot.", true);
+            } finally {
+                saveBtn.disabled = false;
+            }
+        });
+    }
+
+    async function loadSlotsForSelectedSection() {
+        const sectionEl = document.getElementById("slots-section");
+        const listEl = document.getElementById("slots-list");
+        sectionEl.style.display = "block";
+        document.getElementById("slots-heading").textContent = "Parking Slots — " + selectedSectionName;
+
+        const link3d = document.getElementById("open-3d-floor-link");
+        if (facilityId && selectedFloorId) {
+            link3d.href = "explorer-3d.html?facilityId=" + encodeURIComponent(facilityId) +
+                "&floorId=" + encodeURIComponent(selectedFloorId);
+            link3d.style.display = "inline-flex";
+        } else {
+            link3d.style.display = "none";
+        }
+
+        listEl.innerHTML = '<div class="loading-state">Loading slots...</div>';
+        sectionEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        try {
+            const data = await window.SmartParkApi.listOwnerSlots(authState.session.access_token, selectedSectionId);
+            currentSlots = data.items || [];
+            renderSlotsList();
+        } catch (err) {
+            console.error("[OwnerFacility] Failed to load slots:", err);
+            listEl.innerHTML = '<div class="error-state">Unable to load slots for this section.</div>';
+        }
+    }
+
+    function renderSlotsList() {
+        const listEl = document.getElementById("slots-list");
+        const q = document.getElementById("slot-search-input").value.trim().toLowerCase();
+        const statusFilter = document.getElementById("slot-status-filter").value;
+
+        const filtered = currentSlots.filter(function (s) {
+            const matchesQ = !q || (s.slotNumber || "").toLowerCase().includes(q);
+            const matchesStatus = !statusFilter || s.status === statusFilter;
+            return matchesQ && matchesStatus;
+        });
+
+        if (filtered.length === 0) {
+            listEl.innerHTML = '<div class="empty-state">No parking slots match the current filter.</div>';
+            return;
+        }
+
+        listEl.innerHTML = filtered.map(function (s) {
+            return (
+                '<article class="facility-card" style="padding:14px 16px;">' +
+                '  <div class="facility-card-header">' +
+                '    <div>' +
+                '      <strong>' + escapeHtml(s.slotNumber) + '</strong> ' +
+                '      <span class="badge">' + escapeHtml(s.slotType) + '</span> ' +
+                '      <span class="badge badge-green">' + escapeHtml(s.status) + '</span>' +
+                '      <p class="subtitle" style="font-size:0.84rem;margin-top:4px;">' +
+                '        Pos: (' + s.posX + ', ' + s.posY + ', ' + s.posZ + ') · RotY: ' + s.rotationY +
+                '        · Size: ' + s.width + 'm × ' + s.length + 'm · Vehicles: ' +
+                         escapeHtml((s.compatibleVehicleTypes || []).join(", ")) +
+                '      </p>' +
+                '    </div>' +
+                '    <div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+                '      <button type="button" class="btn btn-outline edit-slot-btn" data-id="' + escapeHtml(s.id) + '">Edit</button>' +
+                '      <button type="button" class="btn btn-outline del-slot-btn" data-id="' + escapeHtml(s.id) + '" style="color:var(--red);">Delete</button>' +
+                '    </div>' +
+                '  </div>' +
+                '</article>'
+            );
+        }).join("");
+
+        listEl.querySelectorAll(".edit-slot-btn").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+                const slot = currentSlots.find(function (item) { return item.id === btn.getAttribute("data-id"); });
+                if (slot) populateSlotFormForEdit(slot);
+            });
+        });
+
+        listEl.querySelectorAll(".del-slot-btn").forEach(function (btn) {
+            btn.addEventListener("click", async function () {
+                if (!window.confirm("Delete this parking slot? This action cannot be undone.")) {
+                    return;
+                }
+                try {
+                    await window.SmartParkApi.deleteOwnerSlot(authState.session.access_token, btn.getAttribute("data-id"));
+                    setSlotFeedback("Slot deleted.", false);
+                    await loadSlotsForSelectedSection();
+                } catch (err) {
+                    setSlotFeedback(err.message || "Unable to delete slot.", true);
+                }
+            });
+        });
+    }
+
+    function populateSlotFormForEdit(slot) {
+        editingSlotId = slot.id;
+        document.getElementById("slot-form-title").textContent = "Edit Parking Slot: " + slot.slotNumber;
+        document.getElementById("cancel-slot-edit-btn").style.display = "inline-flex";
+        document.getElementById("slot-number").value = slot.slotNumber;
+        document.getElementById("slot-type").value = slot.slotType;
+        document.getElementById("slot-status").value = slot.status;
+        document.getElementById("slot-width").value = slot.width;
+        document.getElementById("slot-length").value = slot.length;
+        document.getElementById("slot-rot-y").value = slot.rotationY;
+        document.getElementById("slot-pos-x").value = slot.posX;
+        document.getElementById("slot-pos-y").value = slot.posY;
+        document.getElementById("slot-pos-z").value = slot.posZ;
+
+        const allowed = new Set(slot.compatibleVehicleTypes || []);
+        document.querySelectorAll('input[name="slot-vehicle"]').forEach(function (cb) {
+            cb.checked = allowed.has(cb.value);
+        });
+        document.getElementById("slot-form").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function resetSlotForm() {
+        editingSlotId = null;
+        document.getElementById("slot-form-title").textContent = "Add Parking Slot";
+        document.getElementById("cancel-slot-edit-btn").style.display = "none";
+        document.getElementById("slot-number").value = "";
+        document.getElementById("slot-type").value = "STANDARD";
+        document.getElementById("slot-status").value = "AVAILABLE";
+        document.getElementById("slot-width").value = "2.50";
+        document.getElementById("slot-length").value = "5.00";
+        document.getElementById("slot-rot-y").value = "0";
+        document.getElementById("slot-pos-x").value = "0";
+        document.getElementById("slot-pos-y").value = "0";
+        document.getElementById("slot-pos-z").value = "0";
+        document.querySelectorAll('input[name="slot-vehicle"]').forEach(function (cb) {
+            cb.checked = cb.value === "CAR";
+        });
+    }
+
+    function setSlotFeedback(text, isError) {
+        const el = document.getElementById("slot-feedback");
+        el.textContent = text;
+        el.style.color = isError ? "var(--red)" : "var(--accent)";
     }
 
     function setFeedback(text, isError) {

@@ -39,7 +39,7 @@
             window.location.href = "login.html";
         });
 
-        await loadDashboard();
+        await Promise.all([loadDashboard(), loadReservations()]);
     });
 
     async function loadDashboard() {
@@ -104,13 +104,103 @@
                 btn.disabled = true;
                 try {
                     await window.SmartParkApi.resubmitOwnerFacility(authState.session.access_token, id);
-                    await loadDashboard();
+                    await Promise.all([loadDashboard(), loadReservations()]);
                 } catch (err) {
                     alert(err.message || "Unable to resubmit facility.");
                     btn.disabled = false;
                 }
             });
         });
+    }
+
+    async function loadReservations() {
+        const listEl = document.getElementById("owner-reservations-list");
+        if (!listEl) return;
+        try {
+            const data = await window.SmartParkApi.listOwnerReservations(authState.session.access_token);
+            const items = Array.isArray(data)
+                ? data
+                : (data && Array.isArray(data.items)
+                    ? data.items
+                    : (data && Array.isArray(data.reservations) ? data.reservations : []));
+            renderReservations(items);
+        } catch (err) {
+            console.error("[OwnerDashboard] Reservations load failed:", err);
+            listEl.innerHTML = '<div class="error-state">Unable to load reservations. Please try again.</div>';
+        }
+    }
+
+    function renderReservations(items) {
+        const listEl = document.getElementById("owner-reservations-list");
+        if (!listEl) return;
+        if (items.length === 0) {
+            listEl.innerHTML =
+                '<div class="empty-state">' +
+                '  <p style="margin:0;">No reservations found for your facilities yet.</p>' +
+                '</div>';
+            return;
+        }
+
+        const now = new Date();
+        listEl.innerHTML = items.map(function (r) {
+            const start = r.startTime ? new Date(r.startTime) : null;
+            const isUpcoming = r.status === "CONFIRMED" && start && start.getTime() > now.getTime();
+            const vehicleParts = [];
+            if (r.vehicleRegistration) vehicleParts.push(r.vehicleRegistration);
+            if (r.vehicleType) vehicleParts.push(r.vehicleType);
+            const vehicleText = vehicleParts.length > 0 ? vehicleParts.join(" · ") : "Vehicle not specified";
+
+            const slotText = "Slot " + (r.slotNumber || "-") + (r.floorName ? " (" + r.floorName + ")" : "");
+            const timeText = formatIstRange(r.startTime, r.endTime);
+
+            return (
+                '<article class="facility-card">' +
+                '  <div class="facility-card-header">' +
+                '    <div>' +
+                '      <h3>' + escapeHtml(r.facilityName || "Parking Facility") + '</h3>' +
+                '      <p class="subtitle" style="font-size:0.9rem;">' + escapeHtml(slotText) + ' · ' + escapeHtml(vehicleText) + '</p>' +
+                '    </div>' +
+                '    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">' +
+                     (isUpcoming
+                         ? '<span class="badge" style="color:var(--accent);border-color:var(--accent);">UPCOMING</span>'
+                         : '') +
+                '      <span class="badge">' + escapeHtml(r.status || "UNKNOWN") + '</span>' +
+                '    </div>' +
+                '  </div>' +
+                '  <div class="facility-meta">' +
+                '    <span class="badge">' + escapeHtml(timeText) + '</span>' +
+                     (r.bookingReference
+                         ? '<span class="badge">Ref: ' + escapeHtml(r.bookingReference) + '</span>'
+                         : '') +
+                '  </div>' +
+                '</article>'
+            );
+        }).join("");
+    }
+
+    function formatIstRange(startIso, endIso) {
+        if (!startIso) return "Time not available";
+        const opts = {
+            timeZone: "Asia/Kolkata",
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+            hour: "numeric",
+            minute: "2-digit",
+            hour12: true
+        };
+        const timeOpts = {
+            timeZone: "Asia/Kolkata",
+            hour: "numeric",
+            minute: "2-digit",
+            hour12: true
+        };
+        const startDate = new Date(startIso);
+        const startStr = startDate.toLocaleString("en-IN", opts);
+        if (!endIso) return startStr + " IST";
+        const endDate = new Date(endIso);
+        const endStr = endDate.toLocaleTimeString("en-IN", timeOpts);
+        return startStr + " – " + endStr + " IST";
     }
 
     function escapeHtml(str) {

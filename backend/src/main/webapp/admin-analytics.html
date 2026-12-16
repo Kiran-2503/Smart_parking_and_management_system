@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Platform Analytics &amp; Governance — SmartPark Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/app.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/api.js" defer></script>
+    <script src="js/admin-analytics.js" defer></script>
+    <script src="js/ui-motion.js" defer></script>
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="admin-dashboard.html" class="brand">
+                <span class="brand-mark"><i data-lucide="shield-check" size="18"></i></span>
+                <span>SmartPark Admin</span>
+            </a>
+            <nav class="nav-links" aria-label="Primary">
+                <a href="admin-dashboard.html">Admin Dashboard</a>
+                <a href="admin-analytics.html" class="active">Platform Analytics</a>
+                <a href="discover.html">Public Discovery</a>
+            </nav>
+            <div class="nav-actions">
+                <button id="export-csv-btn" type="button" class="btn btn-outline">Export CSV</button>
+                <button type="button" class="btn btn-outline" onclick="window.print()">Print</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="hero-card sp-hero-dark sp-reveal">
+            <div class="sp-eyebrow">Enterprise Oversight</div>
+            <h1 class="sp-display-title sp-interactive-title">Platform <span class="sp-title-accent">Analytics</span> &amp; Governance</h1>
+            <p class="subtitle">Real-time platform KPIs, system health, user directory, and audit trail.</p>
+            <div class="filters-bar" style="margin-bottom:0;">
+                <select id="adm-preset" class="select">
+                    <option value="today">Today</option>
+                    <option value="7">Last 7 days</option>
+                    <option value="30" selected>Last 30 days</option>
+                    <option value="90">Last 90 days</option>
+                    <option value="custom">Custom range</option>
+                </select>
+                <input id="adm-start" class="input" type="date" style="max-width:160px;">
+                <input id="adm-end" class="input" type="date" style="max-width:160px;">
+                <button id="adm-apply-btn" type="button" class="btn btn-primary">Apply</button>
+            </div>
+        </section>
+
+        <section class="grid-3" style="margin-bottom:24px;">
+            <div class="card"><div class="stat-label">Registered Users</div><div id="kpi-users" class="stat-value">-</div></div>
+            <div class="card"><div class="stat-label">Facilities (Approved / Pending)</div><div id="kpi-facilities" class="stat-value">-</div></div>
+            <div class="card"><div class="stat-label">Total Slots (Available)</div><div id="kpi-slots" class="stat-value">-</div></div>
+            <div class="card"><div class="stat-label">Reservations (Active Sessions)</div><div id="kpi-res" class="stat-value">-</div></div>
+            <div class="card"><div class="stat-label">Payment Volume</div><div id="kpi-pay" class="stat-value">-</div></div>
+            <div class="card"><div class="stat-label">System Health</div><div id="kpi-health" class="stat-value" style="font-size:1.1rem;">Checking...</div></div>
+        </section>
+
+        <section class="grid-2" style="margin-bottom:24px;">
+            <article class="card"><h3 style="margin-top:0;">Reservation Trends</h3><canvas id="adm-chart-res"></canvas></article>
+            <article class="card"><h3 style="margin-top:0;">Revenue Trends (INR)</h3><canvas id="adm-chart-rev"></canvas></article>
+        </section>
+
+        <section class="card" style="margin-bottom:24px;">
+            <h2 style="margin-top:0;font-size:1.15rem;">Registered Users</h2>
+            <div class="search-bar" style="margin-top:0;margin-bottom:14px;">
+                <input id="user-search-input" class="input" type="text" placeholder="Search users by name...">
+                <button id="user-search-btn" type="button" class="btn btn-outline">Search</button>
+            </div>
+            <div id="users-table"></div>
+        </section>
+
+        <section class="card">
+            <h2 style="margin-top:0;font-size:1.15rem;">Admin Audit Trail</h2>
+            <div id="audit-logs-table"></div>
+        </section>
+    </main>
+</body>
+</html>
