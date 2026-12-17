@@ -21,6 +21,7 @@ public final class ParkingSessionDto {
     private final String status;
     private final String reservationStatus;
     private final String passCode;
+    private UUID customerId;
 
     public ParkingSessionDto(UUID id, UUID reservationId, String bookingReference,
                              UUID facilityId, String facilityName, UUID slotId,
@@ -55,4 +56,6 @@ public final class ParkingSessionDto {
     public String getStatus() { return status; }
     public String getReservationStatus() { return reservationStatus; }
     public String getPassCode() { return passCode; }
+    public UUID getCustomerId() { return customerId; }
+    public void setCustomerId(UUID customerId) { this.customerId = customerId; }
 }

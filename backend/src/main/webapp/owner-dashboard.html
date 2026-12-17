@@ -87,12 +87,38 @@
         </section>
 
         <section style="margin-top:32px;">
-            <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
-                <h2 style="margin:0;font-size:1.25rem;">Upcoming &amp; Recent Reservations</h2>
-                <span class="subtitle" style="font-size:0.85rem;">Scheduled bookings (IST) — future reservations do not mark slots as occupied</span>
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+                <div>
+                    <h2 style="margin:0;font-size:1.25rem;">Upcoming &amp; Recent Reservations</h2>
+                    <span class="subtitle" style="font-size:0.85rem;">Scheduled bookings (IST) — future reservations do not mark slots as occupied</span>
+                </div>
+                <select id="owner-res-filter" class="select" aria-label="Filter reservations">
+                    <option value="ALL">All Reservations</option>
+                    <option value="UPCOMING">Upcoming Only</option>
+                    <option value="CONFIRMED">Confirmed</option>
+                    <option value="COMPLETED">Completed</option>
+                    <option value="CANCELLED">Cancelled</option>
+                </select>
             </div>
             <div id="owner-reservations-list" class="facility-list">
                 <div class="loading-state">Loading reservations...</div>
+            </div>
+        </section>
+
+        <section style="margin-top:32px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+                <h2 style="margin:0;font-size:1.25rem;">Customer Reviews &amp; Feedback</h2>
+                <select id="owner-review-filter" class="select" aria-label="Filter reviews by rating">
+                    <option value="">All Ratings</option>
+                    <option value="5">5 Stars</option>
+                    <option value="4">4 Stars</option>
+                    <option value="3">3 Stars</option>
+                    <option value="2">2 Stars</option>
+                    <option value="1">1 Star</option>
+                </select>
+            </div>
+            <div id="owner-reviews-list" class="facility-list">
+                <div class="loading-state">Loading customer reviews...</div>
             </div>
         </section>
     </main>

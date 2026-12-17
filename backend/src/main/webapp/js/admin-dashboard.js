@@ -51,7 +51,7 @@
             });
         });
 
-        await loadFacilities();
+        await Promise.all([loadFacilities(), loadAdminReviews()]);
     });
 
     async function loadFacilities() {
@@ -140,13 +140,69 @@
                 btn.disabled = true;
                 try {
                     await window.SmartParkApi.adminFacilityAction(authState.session.access_token, id, action, reason);
-                    await loadFacilities();
+                    await Promise.all([loadFacilities(), loadAdminReviews()]);
                 } catch (err) {
                     alert(err.message || "Action failed.");
                     btn.disabled = false;
                 }
             });
         });
+    }
+
+    async function loadAdminReviews() {
+        const listEl = document.getElementById("admin-reviews-list");
+        if (!listEl) return;
+        try {
+            const data = await window.SmartParkApi.listAdminReviews(authState.session.access_token);
+            const items = data.items || [];
+            if (items.length === 0) {
+                listEl.innerHTML = '<div class="empty-state">No customer reviews submitted on the platform yet.</div>';
+                return;
+            }
+            listEl.innerHTML = items.map(function (r) {
+                const isHidden = Boolean(r.isHidden || r.hidden);
+                return (
+                    '<article class="facility-card">' +
+                    '  <div class="facility-card-header">' +
+                    '    <div>' +
+                    '      <h3>' + escapeHtml(r.facilityName || "Facility") + '</h3>' +
+                    '      <p class="subtitle" style="font-size:0.86rem;">By ' + escapeHtml(r.customerName || "Customer") + ' · ' + escapeHtml(String(r.rating)) + ' / 5 ★</p>' +
+                    '    </div>' +
+                    '    <span class="badge">' + (isHidden ? "HIDDEN" : "VISIBLE") + '</span>' +
+                    '  </div>' +
+                    '  <p style="margin:8px 0 10px;">' + escapeHtml(r.comment || "") + '</p>' +
+                    '  <div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+                         (isHidden
+                             ? '<button type="button" class="btn btn-primary mod-review-btn" data-id="' + escapeHtml(r.id) + '" data-action="restore">Restore Review</button>'
+                             : '<button type="button" class="btn btn-outline mod-review-btn" data-id="' + escapeHtml(r.id) + '" data-action="hide" style="color:var(--red);">Hide Review</button>') +
+                    '  </div>' +
+                    '</article>'
+                );
+            }).join("");
+
+            listEl.querySelectorAll(".mod-review-btn").forEach(function (btn) {
+                btn.addEventListener("click", async function () {
+                    const id = btn.getAttribute("data-id");
+                    const action = btn.getAttribute("data-action");
+                    let reason = null;
+                    if (action === "hide") {
+                        reason = window.prompt("Enter moderation reason for hiding this review:");
+                        if (!reason || !reason.trim()) return;
+                    }
+                    btn.disabled = true;
+                    try {
+                        await window.SmartParkApi.moderateAdminReview(authState.session.access_token, id, action, reason);
+                        await loadAdminReviews();
+                    } catch (err) {
+                        alert(err.message || "Moderation failed.");
+                        btn.disabled = false;
+                    }
+                });
+            });
+        } catch (err) {
+            console.error("[AdminDashboard] Reviews load failed:", err);
+            listEl.innerHTML = '<div class="error-state">Unable to load platform reviews.</div>';
+        }
     }
 
     function escapeHtml(str) {

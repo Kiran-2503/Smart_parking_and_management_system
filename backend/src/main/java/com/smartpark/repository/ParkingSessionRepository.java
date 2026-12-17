@@ -34,7 +34,7 @@ public class ParkingSessionRepository {
                 "       pf.id AS facility_id, pf.name AS facility_name, pf.owner_id, " +
                 "       psl.id AS slot_id, psl.slot_number, v.registration_number, " +
                 "       ps.entry_time, ps.exit_time, ps.status::text AS session_status, " +
-                "       r.status::text AS reservation_status, qt.pass_code, r.end_time " +
+                "       r.status::text AS reservation_status, qt.pass_code, r.end_time, r.customer_id " +
                 "FROM public.reservations r " +
                 "JOIN public.parking_facilities pf ON pf.id = r.facility_id " +
                 "JOIN public.parking_slots psl ON psl.id = r.slot_id " +
@@ -245,7 +245,7 @@ public class ParkingSessionRepository {
                 "       pf.id AS facility_id, pf.name AS facility_name, pf.owner_id, " +
                 "       psl.id AS slot_id, psl.slot_number, v.registration_number, " +
                 "       ps.entry_time, ps.exit_time, ps.status::text AS session_status, " +
-                "       r.status::text AS reservation_status, qt.pass_code " +
+                "       r.status::text AS reservation_status, qt.pass_code, r.customer_id " +
                 "FROM public.parking_sessions ps " +
                 "JOIN public.reservations r ON r.id = ps.reservation_id " +
                 "JOIN public.parking_facilities pf ON pf.id = ps.facility_id " +
@@ -269,7 +269,7 @@ public class ParkingSessionRepository {
     }
 
     private static ParkingSessionDto mapRow(ResultSet rs) throws SQLException {
-        return new ParkingSessionDto(
+        ParkingSessionDto dto = new ParkingSessionDto(
                 rs.getObject("id", UUID.class),
                 rs.getObject("reservation_id", UUID.class),
                 rs.getString("booking_reference"),
@@ -284,5 +284,7 @@ public class ParkingSessionRepository {
                 rs.getString("reservation_status"),
                 rs.getString("pass_code")
         );
+        dto.setCustomerId(rs.getObject("customer_id", UUID.class));
+        return dto;
     }
 }

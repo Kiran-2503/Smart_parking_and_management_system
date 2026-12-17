@@ -290,6 +290,31 @@ body {
     font-weight: 800;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+    @keyframes auth-slide-in {
+        from {
+            opacity: 0;
+            transform: translateY(16px) scale(0.985);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+
+    .auth-showcase > div {
+        animation: auth-slide-in 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .auth-card {
+        animation: auth-slide-in 0.45s 0.08s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .auth-feature-item {
+        animation: auth-slide-in 0.4s 0.14s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+}
+
 @media (max-width: 920px) {
     .auth-split {
         grid-template-columns: 1fr;

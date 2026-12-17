@@ -171,6 +171,30 @@ public class ReservationRepository {
         return queryList(sql, ownerId);
     }
 
+    public List<java.time.OffsetDateTime[]> findUpcomingBookedWindowsBySlotId(UUID slotId) throws SQLException {
+        String sql =
+                "SELECT start_time, end_time " +
+                "FROM public.reservations " +
+                "WHERE slot_id = ? " +
+                "  AND status IN ('PENDING', 'CONFIRMED') " +
+                "  AND end_time > now() " +
+                "ORDER BY start_time ASC";
+        List<java.time.OffsetDateTime[]> windows = new ArrayList<>();
+        try (Connection conn = connectionProvider.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setObject(1, slotId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    windows.add(new java.time.OffsetDateTime[]{
+                            rs.getObject("start_time", java.time.OffsetDateTime.class),
+                            rs.getObject("end_time", java.time.OffsetDateTime.class)
+                    });
+                }
+            }
+        }
+        return windows;
+    }
+
     public Optional<ReservationDto> findById(UUID reservationId) throws SQLException {
         String sql = baseSelectSql() + " WHERE r.id = ?";
         List<ReservationDto> list = queryList(sql, reservationId);

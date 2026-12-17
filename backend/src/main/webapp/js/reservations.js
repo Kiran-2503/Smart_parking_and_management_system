@@ -26,7 +26,7 @@
             window.location.href = "login.html";
         });
 
-        await loadReservations();
+        await Promise.all([loadReservations(), loadPayments()]);
     });
 
     async function loadReservations() {
@@ -110,6 +110,41 @@
         } catch (err) {
             console.error("[Reservations] Load failed:", err);
             listEl.innerHTML = '<div class="error-state">Unable to load reservations.</div>';
+        }
+    }
+
+    async function loadPayments() {
+        const listEl = document.getElementById("payments-history-list");
+        if (!listEl) return;
+        try {
+            const data = await window.SmartParkApi.listMyPayments(authState.session.access_token);
+            const items = data.items || [];
+            if (items.length === 0) {
+                listEl.innerHTML = '<div class="empty-state">No payment transactions recorded yet.</div>';
+                return;
+            }
+            listEl.innerHTML = items.map(function (p) {
+                const amt = p.amount != null ? "INR " + Number(p.amount).toFixed(2) : "INR 0.00";
+                const dt = p.createdAt ? new Date(p.createdAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }) : "";
+                return (
+                    '<article class="facility-card">' +
+                    '  <div class="facility-card-header">' +
+                    '    <div>' +
+                    '      <h3>' + escapeHtml(amt) + '</h3>' +
+                    '      <p class="subtitle" style="font-size:0.86rem;">Ref: ' + escapeHtml(p.providerPaymentId || p.providerOrderId || p.id) + (dt ? ' · ' + escapeHtml(dt) : '') + '</p>' +
+                    '    </div>' +
+                    '    <span class="badge ' + (p.status === "PAID" ? "badge-green" : "") + '">' + escapeHtml(p.status || "PENDING") + '</span>' +
+                    '  </div>' +
+                    '  <div class="facility-meta">' +
+                         (p.paymentMethod ? '<span class="badge">Method: ' + escapeHtml(p.paymentMethod) + '</span>' : '') +
+                         (p.provider ? '<span class="badge">' + escapeHtml(p.provider) + '</span>' : '') +
+                    '  </div>' +
+                    '</article>'
+                );
+            }).join("");
+        } catch (err) {
+            console.error("[Reservations] Payments load failed:", err);
+            listEl.innerHTML = '<div class="error-state">Unable to load payment history.</div>';
         }
     }
 

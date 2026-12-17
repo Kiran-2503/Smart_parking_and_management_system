@@ -15,13 +15,19 @@ import java.util.NoSuchElementException;
 public class ParkingSessionService {
 
     private final ParkingSessionRepository repository;
+    private final NotificationService notificationService;
 
     public ParkingSessionService() {
-        this(new ParkingSessionRepository());
+        this(new ParkingSessionRepository(), new NotificationService());
     }
 
     public ParkingSessionService(ParkingSessionRepository repository) {
+        this(repository, new NotificationService());
+    }
+
+    public ParkingSessionService(ParkingSessionRepository repository, NotificationService notificationService) {
         this.repository = repository;
+        this.notificationService = notificationService;
     }
 
     public ParkingSessionDto lookup(Profile actor, String rawCode) throws SQLException {
@@ -34,13 +40,35 @@ public class ParkingSessionService {
     public ParkingSessionDto recordEntry(Profile actor, String rawCode) throws SQLException {
         requireOperator(actor);
         String code = normalizeCode(rawCode);
-        return repository.processEntry(code, actor.getId(), actor.getRole() == UserRole.ADMIN);
+        ParkingSessionDto session = repository.processEntry(code, actor.getId(), actor.getRole() == UserRole.ADMIN);
+        String facility = session.getFacilityName() != null ? session.getFacilityName() : "Parking Facility";
+        String slot = session.getSlotNumber() != null ? session.getSlotNumber() : "-";
+        notificationService.notifySafely(
+                session.getCustomerId(),
+                "RESERVATION",
+                "Parking Session Started",
+                "You have checked in at " + facility + " (Slot " + slot + ").",
+                "reservations.html",
+                "session-entry-" + session.getId()
+        );
+        return session;
     }
 
     public ParkingSessionDto recordExit(Profile actor, String rawCode) throws SQLException {
         requireOperator(actor);
         String code = normalizeCode(rawCode);
-        return repository.processExit(code, actor.getId(), actor.getRole() == UserRole.ADMIN);
+        ParkingSessionDto session = repository.processExit(code, actor.getId(), actor.getRole() == UserRole.ADMIN);
+        String facility = session.getFacilityName() != null ? session.getFacilityName() : "Parking Facility";
+        String slot = session.getSlotNumber() != null ? session.getSlotNumber() : "-";
+        notificationService.notifySafely(
+                session.getCustomerId(),
+                "RESERVATION",
+                "Parking Session Completed",
+                "You have exited " + facility + " (Slot " + slot + "). Thank you for parking with us!",
+                "reservations.html",
+                "session-exit-" + session.getId()
+        );
+        return session;
     }
 
     public List<ParkingSessionDto> getScanHistory(Profile actor) throws SQLException {

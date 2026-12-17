@@ -198,6 +198,9 @@
         listMyReservations(token) {
             return getJson("/api/reservations", token);
         },
+        getSlotBookedWindows(token, slotId) {
+            return getJson("/api/reservations/slot/" + encodeURIComponent(slotId), token);
+        },
         cancelReservation(token, id) {
             return requestJson("POST", "/api/reservations/" + encodeURIComponent(id) + "/cancel", token);
         },
@@ -251,6 +254,19 @@
         },
         createReview(token, payload) {
             return requestJson("POST", "/api/reviews", token, payload);
+        },
+        listOwnerReviews(token, rating) {
+            const qs = rating ? "?rating=" + encodeURIComponent(String(rating)) : "";
+            return getJson("/api/owner/reviews" + qs, token);
+        },
+        replyToReview(token, reviewId, reply) {
+            return requestJson("POST", "/api/owner/reviews/" + encodeURIComponent(reviewId) + "/reply", token, { reply: reply });
+        },
+        listAdminReviews(token) {
+            return getJson("/api/admin/reviews", token);
+        },
+        moderateAdminReview(token, reviewId, action, reason) {
+            return requestJson("POST", "/api/admin/reviews/" + encodeURIComponent(reviewId) + "/" + encodeURIComponent(action), token, reason ? { reason: reason } : {});
         },
         listFavourites(token) {
             return getJson("/api/favourites", token);

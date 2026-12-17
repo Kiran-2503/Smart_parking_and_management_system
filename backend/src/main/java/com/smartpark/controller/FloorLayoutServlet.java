@@ -118,7 +118,8 @@ public class FloorLayoutServlet extends HttpServlet {
                   .append("\"chargingRatePerKwh\":").append(slot.getChargingRatePerKwh() != null ? slot.getChargingRatePerKwh().toPlainString() : "null").append(",")
                   .append("\"chargerStatus\":").append(jsonStringOrNull(slot.getChargerStatus())).append(",")
                   .append("\"isAccessible\":").append(slot.isAccessible()).append(",")
-                  .append("\"accessibilityNotes\":").append(jsonStringOrNull(slot.getAccessibilityNotes()))
+                  .append("\"accessibilityNotes\":").append(jsonStringOrNull(slot.getAccessibilityNotes())).append(",")
+                  .append("\"activeVehicleType\":").append(jsonStringOrNull(slot.getActiveVehicleType()))
                   .append("}");
             }
             sb.append("]}");

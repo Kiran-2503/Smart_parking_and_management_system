@@ -45,6 +45,10 @@ public class ReservationServlet extends HttpServlet {
             if (parts.length == 0) {
                 List<ReservationDto> list = reservationService.listMyReservations(actor);
                 JsonResponseUtil.writeJson(response, HttpServletResponse.SC_OK, serializeList(list));
+            } else if (parts.length == 2 && "slot".equals(parts[0])) {
+                UUID slotId = OwnerServletHelper.parseUuid(parts[1], "slot ID");
+                List<OffsetDateTime[]> windows = reservationService.listSlotBookedWindows(slotId);
+                JsonResponseUtil.writeJson(response, HttpServletResponse.SC_OK, serializeBookedWindows(windows));
             } else if (parts.length == 1) {
                 UUID id = OwnerServletHelper.parseUuid(parts[0], "reservation ID");
                 ReservationDto dto = reservationService.getReservation(actor, id);
@@ -98,6 +102,19 @@ public class ReservationServlet extends HttpServlet {
         } catch (DateTimeParseException ex) {
             throw new IllegalArgumentException("Invalid ISO-8601 timestamp for " + field + ".");
         }
+    }
+
+    private static String serializeBookedWindows(List<OffsetDateTime[]> windows) {
+        StringBuilder sb = new StringBuilder("{\"items\":[");
+        for (int i = 0; i < windows.size(); i++) {
+            if (i > 0) sb.append(',');
+            OffsetDateTime[] w = windows.get(i);
+            sb.append("{\"startTime\":\"").append(JsonResponseUtil.escapeJson(w[0].toString())).append('"')
+              .append(",\"endTime\":\"").append(JsonResponseUtil.escapeJson(w[1].toString())).append('"')
+              .append(",\"status\":\"RESERVED\"}");
+        }
+        sb.append("]}");
+        return sb.toString();
     }
 
     static String serializeList(List<ReservationDto> list) {

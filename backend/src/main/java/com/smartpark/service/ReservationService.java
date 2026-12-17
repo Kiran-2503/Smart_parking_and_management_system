@@ -25,13 +25,19 @@ public class ReservationService {
     private static final SecureRandom RANDOM = new SecureRandom();
 
     private final ReservationRepository repository;
+    private final NotificationService notificationService;
 
     public ReservationService() {
-        this(new ReservationRepository());
+        this(new ReservationRepository(), new NotificationService());
     }
 
     public ReservationService(ReservationRepository repository) {
+        this(repository, new NotificationService());
+    }
+
+    public ReservationService(ReservationRepository repository, NotificationService notificationService) {
         this.repository = repository;
+        this.notificationService = notificationService;
     }
 
     public ReservationDto createReservation(Profile actor, ReservationRequestDto req) throws SQLException {
@@ -56,7 +62,18 @@ public class ReservationService {
         }
 
         String bookingRef = generateBookingReference();
-        return repository.createReservation(actor.getId(), req, bookingRef);
+        ReservationDto created = repository.createReservation(actor.getId(), req, bookingRef);
+        String facility = created.getFacilityName() != null ? created.getFacilityName() : "Parking Facility";
+        String slot = created.getSlotNumber() != null ? created.getSlotNumber() : "-";
+        notificationService.notifySafely(
+                actor.getId(),
+                "RESERVATION",
+                "Reservation Confirmed",
+                "Your reservation (" + created.getBookingReference() + ") at " + facility + " (Slot " + slot + ") is confirmed.",
+                "pass.html?reservationId=" + created.getId(),
+                "res-created-" + created.getId()
+        );
+        return created;
     }
 
     public List<ReservationDto> listMyReservations(Profile actor) throws SQLException {
@@ -86,7 +103,17 @@ public class ReservationService {
         if (!"CONFIRMED".equals(existing.getStatus()) && !"PENDING".equals(existing.getStatus())) {
             throw new IllegalStateException("Only PENDING or CONFIRMED reservations can be cancelled.");
         }
-        return repository.cancelReservation(reservationId);
+        ReservationDto cancelled = repository.cancelReservation(reservationId);
+        String facility = cancelled.getFacilityName() != null ? cancelled.getFacilityName() : "Parking Facility";
+        notificationService.notifySafely(
+                existing.getCustomerId(),
+                "RESERVATION",
+                "Reservation Cancelled",
+                "Your reservation (" + cancelled.getBookingReference() + ") at " + facility + " has been cancelled.",
+                "reservations.html",
+                "res-cancelled-" + cancelled.getId()
+        );
+        return cancelled;
     }
 
     public List<ReservationDto> listOwnerReservations(Profile actor) throws SQLException {
@@ -94,6 +121,13 @@ public class ReservationService {
             throw new SecurityException("Owner or administrator access required.");
         }
         return repository.findByOwnerId(actor.getId());
+    }
+
+    public List<OffsetDateTime[]> listSlotBookedWindows(UUID slotId) throws SQLException {
+        if (slotId == null) {
+            throw new IllegalArgumentException("slotId is required.");
+        }
+        return repository.findUpcomingBookedWindowsBySlotId(slotId);
     }
 
     private static String generateBookingReference() {

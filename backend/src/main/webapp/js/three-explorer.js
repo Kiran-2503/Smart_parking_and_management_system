@@ -474,7 +474,8 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
             // Detailed 3D vehicle for OCCUPIED (parked) and RESERVED slots
             const hasCar = s.status === "OCCUPIED" || s.status === "RESERVED";
             if (hasCar) {
-                const carGroup = createStylizedVehicle(width * 0.74, length * 0.76, s.status, s.slotNumber);
+                const vehicleType = resolveSlotVehicleType(s);
+                const carGroup = createStylizedVehicle(width * 0.74, length * 0.76, s.status, s.slotNumber, vehicleType);
                 carGroup.position.set(0, 0.08, 0);
                 slotMesh.add(carGroup);
             }
@@ -496,7 +497,21 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
         resetCamera();
     }
 
-    function createStylizedVehicle(carWidth, carLength, status, slotLabel) {
+    function resolveSlotVehicleType(slot) {
+        if (slot && slot.activeVehicleType) {
+            return String(slot.activeVehicleType).toUpperCase();
+        }
+        if (slot && Array.isArray(slot.compatibleVehicleTypes) && slot.compatibleVehicleTypes.length === 1) {
+            return String(slot.compatibleVehicleTypes[0]).toUpperCase();
+        }
+        if (slot && String(slot.slotType || "").toUpperCase() === "TWO_WHEELER") {
+            return "TWO_WHEELER";
+        }
+        return "CAR";
+    }
+
+    function createStylizedVehicle(carWidth, carLength, status, slotLabel, vehicleType) {
+        const type = String(vehicleType || "CAR").toUpperCase();
         const group = new THREE.Group();
         const carPalette = [0xc83e1b, 0x0f6b5e, 0x2563eb, 0xe69f00, 0xe5e7eb, 0xd97706];
         let hash = 0;
@@ -526,23 +541,115 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
         const headlightMat = new THREE.MeshStandardMaterial({ color: 0xfff7cc, emissive: 0xffe484, emissiveIntensity: 0.75 });
         const taillightMat = new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xdc2626, emissiveIntensity: 0.75 });
 
+        if (type === "TWO_WHEELER") {
+            const bikeLen = Math.min(carLength, 1.85);
+            const wheelGeo = new THREE.CylinderGeometry(0.24, 0.24, 0.11, 16);
+            wheelGeo.rotateZ(Math.PI / 2);
+            const rimGeo = new THREE.CylinderGeometry(0.13, 0.13, 0.12, 12);
+            rimGeo.rotateZ(Math.PI / 2);
+
+            [bikeLen * 0.34, -bikeLen * 0.34].forEach(function (wz) {
+                const wheel = new THREE.Mesh(wheelGeo, wheelMat);
+                wheel.position.set(0, 0.24, wz);
+                group.add(wheel);
+                const rim = new THREE.Mesh(rimGeo, rimMat);
+                rim.position.set(0, 0.24, wz);
+                group.add(rim);
+            });
+
+            const frame = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.24, bikeLen * 0.62), bodyMat);
+            frame.position.set(0, 0.44, 0);
+            group.add(frame);
+
+            const tank = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.16, bikeLen * 0.24), bodyMat);
+            tank.position.set(0, 0.62, bikeLen * 0.08);
+            group.add(tank);
+
+            const seat = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.1, bikeLen * 0.3), wheelMat);
+            seat.position.set(0, 0.58, -bikeLen * 0.16);
+            group.add(seat);
+
+            const handlebar = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.05, 0.06), rimMat);
+            handlebar.position.set(0, 0.74, bikeLen * 0.26);
+            group.add(handlebar);
+
+            const hl = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.1, 0.06), headlightMat);
+            hl.position.set(0, 0.62, bikeLen * 0.34);
+            group.add(hl);
+
+            const tl = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.08, 0.05), taillightMat);
+            tl.position.set(0, 0.52, -bikeLen * 0.34);
+            group.add(tl);
+
+            return group;
+        }
+
+        if (type === "THREE_WHEELER") {
+            const trikeW = Math.min(carWidth, 1.35);
+            const trikeLen = Math.min(carLength, 2.35);
+            const wheelGeo = new THREE.CylinderGeometry(0.2, 0.2, 0.12, 16);
+            wheelGeo.rotateZ(Math.PI / 2);
+            const rimGeo = new THREE.CylinderGeometry(0.11, 0.11, 0.13, 12);
+            rimGeo.rotateZ(Math.PI / 2);
+
+            [[0, trikeLen * 0.35], [-trikeW * 0.44, -trikeLen * 0.3], [trikeW * 0.44, -trikeLen * 0.3]].forEach(function (pos) {
+                const wheel = new THREE.Mesh(wheelGeo, wheelMat);
+                wheel.position.set(pos[0], 0.2, pos[1]);
+                group.add(wheel);
+                const rim = new THREE.Mesh(rimGeo, rimMat);
+                rim.position.set(pos[0], 0.2, pos[1]);
+                group.add(rim);
+            });
+
+            const base = new THREE.Mesh(new THREE.BoxGeometry(trikeW, 0.34, trikeLen * 0.85), bodyMat);
+            base.position.set(0, 0.36, -trikeLen * 0.04);
+            group.add(base);
+
+            const canopy = new THREE.Mesh(new THREE.BoxGeometry(trikeW * 0.9, 0.56, trikeLen * 0.62), glassMat);
+            canopy.position.set(0, 0.8, -trikeLen * 0.08);
+            group.add(canopy);
+
+            const roof = new THREE.Mesh(new THREE.BoxGeometry(trikeW * 0.92, 0.07, trikeLen * 0.64), bodyMat);
+            roof.position.set(0, 1.1, -trikeLen * 0.08);
+            group.add(roof);
+
+            const hl = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.1, 0.05), headlightMat);
+            hl.position.set(0, 0.44, trikeLen * 0.39);
+            group.add(hl);
+
+            return group;
+        }
+
+        const isTall = type === "SUV" || type === "VAN" || type === "TRUCK" || type === "BUS";
+        const bodyH = type === "BUS" ? 0.85 : (isTall ? 0.52 : 0.46);
+        const cabinH = type === "BUS" ? 0.55 : (isTall ? 0.48 : 0.4);
+        const cabinLen = type === "TRUCK" ? carLength * 0.38 : (type === "VAN" || type === "BUS" ? carLength * 0.78 : carLength * 0.52);
+        const cabinZ = type === "TRUCK" ? carLength * 0.22 : -carLength * 0.04;
+
         // Lower chassis
-        const bodyGeo = new THREE.BoxGeometry(carWidth, 0.46, carLength);
+        const bodyGeo = new THREE.BoxGeometry(carWidth, bodyH, carLength);
         const bodyMesh = new THREE.Mesh(bodyGeo, bodyMat);
-        bodyMesh.position.y = 0.36;
+        bodyMesh.position.y = 0.22 + bodyH * 0.5;
         group.add(bodyMesh);
 
         // Upper cabin
-        const cabinGeo = new THREE.BoxGeometry(carWidth * 0.82, 0.4, carLength * 0.52);
+        const cabinGeo = new THREE.BoxGeometry(carWidth * 0.82, cabinH, cabinLen);
         const cabinMesh = new THREE.Mesh(cabinGeo, glassMat);
-        cabinMesh.position.set(0, 0.76, -carLength * 0.04);
+        cabinMesh.position.set(0, 0.22 + bodyH + cabinH * 0.42, cabinZ);
         group.add(cabinMesh);
 
         // Roof cap
-        const roofGeo = new THREE.BoxGeometry(carWidth * 0.76, 0.06, carLength * 0.42);
+        const roofGeo = new THREE.BoxGeometry(carWidth * 0.76, 0.06, cabinLen * 0.84);
         const roofMesh = new THREE.Mesh(roofGeo, bodyMat);
-        roofMesh.position.set(0, 0.97, -carLength * 0.04);
+        roofMesh.position.set(0, 0.22 + bodyH + cabinH * 0.86, cabinZ);
         group.add(roofMesh);
+
+        if (type === "TRUCK") {
+            const cargoGeo = new THREE.BoxGeometry(carWidth * 0.9, 0.56, carLength * 0.48);
+            const cargoMesh = new THREE.Mesh(cargoGeo, rimMat);
+            cargoMesh.position.set(0, 0.22 + bodyH + 0.26, -carLength * 0.24);
+            group.add(cargoMesh);
+        }
 
         // 4 Wheels + Rims
         const wheelGeo = new THREE.CylinderGeometry(0.22, 0.22, 0.14, 16);
@@ -653,13 +760,16 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
     function renderSlotDetails(slot, sectionName) {
         const compatible = (slot.compatibleVehicleTypes || []).join(", ") || "None";
         const facilityId = facilityData ? facilityData.id : "";
-        const reserveCta = slot.status === "AVAILABLE" && facilityId
+        const canBookFuture = (slot.status === "AVAILABLE" || slot.status === "RESERVED") && facilityId;
+        const reserveCta = canBookFuture
             ? '<div style="margin-top:14px;">' +
               '  <a href="reserve.html?facilityId=' + encodeURIComponent(facilityId) +
               '&floorId=' + encodeURIComponent(currentFloorId || "") +
               '&slotId=' + encodeURIComponent(slot.id) +
               '&slotNumber=' + encodeURIComponent(slot.slotNumber) +
-              '" class="exp-btn active" style="width:100%;justify-content:center;text-decoration:none;">Reserve This Slot</a>' +
+              '" class="exp-btn active" style="width:100%;justify-content:center;text-decoration:none;">' +
+              (slot.status === "RESERVED" ? "Reserve Different Time" : "Reserve This Slot") +
+              '</a>' +
               '</div>'
             : "";
 
@@ -684,7 +794,42 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
             '<div class="slot-detail-row"><span class="slot-detail-key">Dimensions</span><span>' + slot.width + 'm × ' + slot.length + 'm</span></div>' +
             evRow +
             accRow +
+            '<div id="exp-slot-schedule" style="margin-top:12px;padding:10px;border-radius:6px;background:rgba(255,255,255,0.04);font-size:0.8rem;">' +
+            '  <div style="font-weight:700;color:var(--exp-amber);margin-bottom:4px;">Upcoming Reserved Times (IST)</div>' +
+            '  <div id="exp-slot-schedule-body" class="exp-subtitle">Checking schedule...</div>' +
+            '</div>' +
             reserveCta;
+
+        loadExplorerSlotSchedule(slot.id);
+    }
+
+    async function loadExplorerSlotSchedule(slotId) {
+        const bodyEl = document.getElementById("exp-slot-schedule-body");
+        if (!bodyEl || !window.SmartParkApi) return;
+        try {
+            const authState = await window.SmartParkApi.getCurrentSessionUser();
+            if (!authState) {
+                bodyEl.textContent = "Sign in to view reserved time windows.";
+                return;
+            }
+            const data = await window.SmartParkApi.getSlotBookedWindows(authState.session.access_token, slotId);
+            const items = data.items || [];
+            if (items.length === 0) {
+                bodyEl.textContent = "No upcoming reservations.";
+                return;
+            }
+            bodyEl.innerHTML = items.map(function (w) {
+                const startStr = new Date(w.startTime).toLocaleString("en-IN", {
+                    timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true
+                });
+                const endStr = new Date(w.endTime).toLocaleTimeString("en-IN", {
+                    timeZone: "Asia/Kolkata", hour: "numeric", minute: "2-digit", hour12: true
+                });
+                return '<div style="padding:2px 0;">' + escapeHtml(startStr + " – " + endStr + " IST") + '</div>';
+            }).join("");
+        } catch (err) {
+            bodyEl.textContent = "Schedule unavailable.";
+        }
     }
 
     function render2DOverview(floors) {

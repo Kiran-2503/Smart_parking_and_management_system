@@ -29,6 +29,7 @@ public final class SlotDto {
     private String chargerStatus;
     private boolean isAccessible;
     private String accessibilityNotes;
+    private String activeVehicleType;
 
     public SlotDto(UUID id, UUID sectionId, String slotNumber, String slotType,
                    List<String> compatibleVehicleTypes, String status,
@@ -76,4 +77,6 @@ public final class SlotDto {
     public void setAccessible(boolean accessible) { isAccessible = accessible; }
     public String getAccessibilityNotes() { return accessibilityNotes; }
     public void setAccessibilityNotes(String accessibilityNotes) { this.accessibilityNotes = accessibilityNotes; }
+    public String getActiveVehicleType() { return activeVehicleType; }
+    public void setActiveVehicleType(String activeVehicleType) { this.activeVehicleType = activeVehicleType; }
 }

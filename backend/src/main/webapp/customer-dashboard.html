@@ -105,14 +105,29 @@
                 </div>
             </article>
 
-            <article class="card">
-                <h2 style="margin-top:0;font-size:1.1rem;display:flex;align-items:center;gap:8px;">
-                    <i data-lucide="clock" size="18"></i>
-                    <span>Recent Activity</span>
-                </h2>
-                <div class="empty-state">
-                    <p style="margin:0 0 10px;">No recent reservations or parking sessions recorded.</p>
-                    <a href="discover.html" class="btn btn-outline">Find a Slot</a>
+            <article class="card nl-tile-primary">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                    <h2 style="margin:0;font-size:1.1rem;display:flex;align-items:center;gap:8px;">
+                        <i data-lucide="clock" size="18"></i>
+                        <span>Recent Activity</span>
+                    </h2>
+                    <a href="reservations.html" class="btn btn-outline" style="padding:5px 10px;font-size:0.82rem;">View All</a>
+                </div>
+                <div id="dashboard-activity-list" class="facility-list">
+                    <div class="loading-state">Loading recent reservations...</div>
+                </div>
+            </article>
+
+            <article class="card nl-tile-accent">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                    <h2 style="margin:0;font-size:1.1rem;display:flex;align-items:center;gap:8px;">
+                        <i data-lucide="heart" size="18"></i>
+                        <span>Saved Facilities</span>
+                    </h2>
+                    <a href="discover.html" class="btn btn-outline" style="padding:5px 10px;font-size:0.82rem;">Explore</a>
+                </div>
+                <div id="dashboard-favourites-list" class="facility-list">
+                    <div class="loading-state">Loading saved facilities...</div>
                 </div>
             </article>
         </section>
@@ -236,6 +251,94 @@
             }
 
             loadDashboardVehicles();
+
+            async function loadRecentActivity() {
+                const el = document.getElementById("dashboard-activity-list");
+                try {
+                    const data = await window.SmartParkApi.listMyReservations(authState.session.access_token);
+                    const items = data.items || [];
+                    if (items.length === 0) {
+                        el.innerHTML =
+                            '<div class="empty-state">' +
+                            '  <p style="margin:0 0 10px;">No recent reservations or parking sessions recorded.</p>' +
+                            '  <a href="discover.html" class="btn btn-outline">Find a Slot</a>' +
+                            '</div>';
+                        return;
+                    }
+                    el.innerHTML = items.slice(0, 5).map(function (r) {
+                        const dt = r.startTime ? new Date(r.startTime).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true }) + " IST" : "";
+                        const badgeClass = r.status === "CANCELLED" ? "badge-red" : (r.status === "CHECKED_IN" || r.status === "PENDING" ? "badge-amber" : "badge-green");
+                        return (
+                            '<div class="facility-card" style="padding:12px 14px;">' +
+                            '  <div class="facility-card-header">' +
+                            '    <div>' +
+                            '      <strong>' + (r.facilityName || "Parking Facility") + '</strong>' +
+                            '      <p class="subtitle" style="font-size:0.82rem;margin:2px 0 0;">Slot ' + (r.slotNumber || "-") + (dt ? " · " + dt : "") + '</p>' +
+                            '    </div>' +
+                            '    <span class="badge ' + badgeClass + '">' + r.status + '</span>' +
+                            '  </div>' +
+                            '  <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">' +
+                            '    <a class="btn btn-outline" style="padding:4px 10px;font-size:0.8rem;" href="reservations.html">Manage</a>' +
+                                 (r.status === "CONFIRMED"
+                                     ? '<a class="btn btn-accent" style="padding:4px 10px;font-size:0.8rem;" href="pass.html?reservationId=' + encodeURIComponent(r.id) + '">QR Pass</a>'
+                                     : '') +
+                            '  </div>' +
+                            '</div>'
+                        );
+                    }).join("");
+                } catch (err) {
+                    el.innerHTML = '<div class="error-state">Unable to load recent reservations.</div>';
+                }
+            }
+
+            async function loadFavourites() {
+                const el = document.getElementById("dashboard-favourites-list");
+                try {
+                    const data = await window.SmartParkApi.listFavourites(authState.session.access_token);
+                    const items = data.items || [];
+                    if (items.length === 0) {
+                        el.innerHTML =
+                            '<div class="empty-state">' +
+                            '  <p style="margin:0 0 10px;">You have not saved any facilities yet.</p>' +
+                            '  <a href="discover.html" class="btn btn-outline">Browse Facilities</a>' +
+                            '</div>';
+                        return;
+                    }
+                    el.innerHTML = items.slice(0, 4).map(function (f) {
+                        return (
+                            '<div class="facility-card" style="padding:12px 14px;">' +
+                            '  <div class="facility-card-header">' +
+                            '    <div>' +
+                            '      <strong>' + (f.name || "Facility") + '</strong>' +
+                            '      <p class="subtitle" style="font-size:0.82rem;margin:2px 0 0;">' + (f.address || "") + '</p>' +
+                            '    </div>' +
+                            '    <span class="badge badge-green">' + (f.availableSlots != null ? f.availableSlots + ' avail' : 'Saved') + '</span>' +
+                            '  </div>' +
+                            '  <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">' +
+                            '    <a class="btn btn-outline" style="padding:4px 10px;font-size:0.8rem;" href="facility.html?id=' + encodeURIComponent(f.id || f.facilityId) + '">Open</a>' +
+                            '    <button type="button" class="btn btn-outline remove-fav-btn" data-id="' + encodeURIComponent(f.id || f.facilityId) + '" style="padding:4px 10px;font-size:0.8rem;">Remove</button>' +
+                            '  </div>' +
+                            '</div>'
+                        );
+                    }).join("");
+
+                    el.querySelectorAll(".remove-fav-btn").forEach(function (btn) {
+                        btn.addEventListener("click", async function () {
+                            try {
+                                await window.SmartParkApi.removeFavourite(authState.session.access_token, decodeURIComponent(btn.getAttribute("data-id")));
+                                loadFavourites();
+                            } catch (err) {
+                                console.error("[SmartPark] Remove favourite failed:", err);
+                            }
+                        });
+                    });
+                } catch (err) {
+                    el.innerHTML = '<div class="error-state">Unable to load saved facilities.</div>';
+                }
+            }
+
+            loadRecentActivity();
+            loadFavourites();
         });
     </script>
 </body>

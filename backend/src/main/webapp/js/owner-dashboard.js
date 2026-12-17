@@ -2,6 +2,7 @@
     "use strict";
 
     let authState = null;
+    let cachedReservations = [];
 
     document.addEventListener("DOMContentLoaded", async function () {
         if (window.lucide) window.lucide.createIcons();
@@ -39,7 +40,21 @@
             window.location.href = "login.html";
         });
 
-        await Promise.all([loadDashboard(), loadReservations()]);
+        await Promise.all([loadDashboard(), loadReservations(), loadOwnerReviews()]);
+
+        const resFilter = document.getElementById("owner-res-filter");
+        if (resFilter) {
+            resFilter.addEventListener("change", function () {
+                renderReservations(cachedReservations);
+            });
+        }
+
+        const reviewFilter = document.getElementById("owner-review-filter");
+        if (reviewFilter) {
+            reviewFilter.addEventListener("change", function () {
+                loadOwnerReviews(reviewFilter.value || null);
+            });
+        }
     });
 
     async function loadDashboard() {
@@ -104,7 +119,21 @@
                 btn.disabled = true;
                 try {
                     await window.SmartParkApi.resubmitOwnerFacility(authState.session.access_token, id);
-                    await Promise.all([loadDashboard(), loadReservations()]);
+                    await Promise.all([loadDashboard(), loadReservations(), loadOwnerReviews()]);
+
+        const resFilter = document.getElementById("owner-res-filter");
+        if (resFilter) {
+            resFilter.addEventListener("change", function () {
+                renderReservations(cachedReservations);
+            });
+        }
+
+        const reviewFilter = document.getElementById("owner-review-filter");
+        if (reviewFilter) {
+            reviewFilter.addEventListener("change", function () {
+                loadOwnerReviews(reviewFilter.value || null);
+            });
+        }
                 } catch (err) {
                     alert(err.message || "Unable to resubmit facility.");
                     btn.disabled = false;
@@ -123,6 +152,7 @@
                 : (data && Array.isArray(data.items)
                     ? data.items
                     : (data && Array.isArray(data.reservations) ? data.reservations : []));
+            cachedReservations = items;
             renderReservations(items);
         } catch (err) {
             console.error("[OwnerDashboard] Reservations load failed:", err);
@@ -133,16 +163,26 @@
     function renderReservations(items) {
         const listEl = document.getElementById("owner-reservations-list");
         if (!listEl) return;
-        if (items.length === 0) {
+        const filterVal = (document.getElementById("owner-res-filter") || {}).value || "ALL";
+        const now = new Date();
+        const filtered = items.filter(function (r) {
+            if (filterVal === "ALL") return true;
+            if (filterVal === "UPCOMING") {
+                const start = r.startTime ? new Date(r.startTime) : null;
+                return r.status === "CONFIRMED" && start && start.getTime() > now.getTime();
+            }
+            return r.status === filterVal;
+        });
+
+        if (filtered.length === 0) {
             listEl.innerHTML =
                 '<div class="empty-state">' +
-                '  <p style="margin:0;">No reservations found for your facilities yet.</p>' +
+                '  <p style="margin:0;">No reservations match the selected filter.</p>' +
                 '</div>';
             return;
         }
 
-        const now = new Date();
-        listEl.innerHTML = items.map(function (r) {
+        listEl.innerHTML = filtered.map(function (r) {
             const start = r.startTime ? new Date(r.startTime) : null;
             const isUpcoming = r.status === "CONFIRMED" && start && start.getTime() > now.getTime();
             const vehicleParts = [];
@@ -171,6 +211,9 @@
                 '    <span class="badge">' + escapeHtml(timeText) + '</span>' +
                      (r.bookingReference
                          ? '<span class="badge">Ref: ' + escapeHtml(r.bookingReference) + '</span>'
+                         : '') +
+                     (r.status === "CONFIRMED"
+                         ? '<a class="btn btn-outline" style="padding:3px 10px;font-size:0.78rem;min-height:auto;" href="owner-scanner.html">Scan at Gate</a>'
                          : '') +
                 '  </div>' +
                 '</article>'
@@ -201,6 +244,59 @@
         const endDate = new Date(endIso);
         const endStr = endDate.toLocaleTimeString("en-IN", timeOpts);
         return startStr + " – " + endStr + " IST";
+    }
+
+    async function loadOwnerReviews(rating) {
+        const listEl = document.getElementById("owner-reviews-list");
+        if (!listEl) return;
+        try {
+            const data = await window.SmartParkApi.listOwnerReviews(authState.session.access_token, rating);
+            const items = data.items || [];
+            if (items.length === 0) {
+                listEl.innerHTML = '<div class="empty-state">No customer reviews for your facilities yet.</div>';
+                return;
+            }
+            listEl.innerHTML = items.map(function (r) {
+                return (
+                    '<article class="facility-card">' +
+                    '  <div class="facility-card-header">' +
+                    '    <div>' +
+                    '      <h3>' + escapeHtml(r.facilityName || "Facility") + '</h3>' +
+                    '      <p class="subtitle" style="font-size:0.85rem;">By ' + escapeHtml(r.customerName || "Customer") + '</p>' +
+                    '    </div>' +
+                    '    <span class="badge badge-green">' + escapeHtml(String(r.rating)) + ' / 5 ★</span>' +
+                    '  </div>' +
+                    '  <p style="margin:8px 0 10px;">' + escapeHtml(r.comment || "") + '</p>' +
+                         (r.ownerReply
+                             ? '<div style="padding:8px 12px;background:var(--surface-muted);border-left:3px solid var(--accent);font-size:0.86rem;"><strong>Your Reply:</strong> ' + escapeHtml(r.ownerReply) + '</div>'
+                             : '<div class="search-bar" style="margin-top:8px;">' +
+                               '  <input type="text" class="input owner-reply-input" data-id="' + escapeHtml(r.id) + '" placeholder="Write an owner reply...">' +
+                               '  <button type="button" class="btn btn-outline owner-reply-btn" data-id="' + escapeHtml(r.id) + '">Reply</button>' +
+                               '</div>') +
+                    '</article>'
+                );
+            }).join("");
+
+            listEl.querySelectorAll(".owner-reply-btn").forEach(function (btn) {
+                btn.addEventListener("click", async function () {
+                    const id = btn.getAttribute("data-id");
+                    const input = listEl.querySelector('.owner-reply-input[data-id="' + id + '"]');
+                    const reply = input ? input.value.trim() : "";
+                    if (!reply) return;
+                    btn.disabled = true;
+                    try {
+                        await window.SmartParkApi.replyToReview(authState.session.access_token, id, reply);
+                        await loadOwnerReviews(document.getElementById("owner-review-filter").value || null);
+                    } catch (err) {
+                        alert(err.message || "Unable to post reply.");
+                        btn.disabled = false;
+                    }
+                });
+            });
+        } catch (err) {
+            console.error("[OwnerDashboard] Reviews load failed:", err);
+            listEl.innerHTML = '<div class="error-state">Unable to load customer reviews.</div>';
+        }
     }
 
     function escapeHtml(str) {

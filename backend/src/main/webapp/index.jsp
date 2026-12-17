@@ -83,6 +83,30 @@
                 </div>
             </article>
         </section>
+
+        <section class="sp-reveal" style="margin-top:34px;">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
+                <h2 class="sp-section-title sp-interactive-title">How <span class="sp-title-accent">SmartPark</span> Works</h2>
+                <span class="subtitle">Three steps from street search to automated gate entry</span>
+            </div>
+            <div class="grid-3">
+                <article class="card nl-tile-blue">
+                    <div class="sp-step-num">01</div>
+                    <h3 style="margin:0 0 8px;">Discover on Live Map</h3>
+                    <p class="subtitle">Filter approved facilities by distance, EV chargers, accessibility, and real-time slot counts.</p>
+                </article>
+                <article class="card nl-tile-secondary">
+                    <div class="sp-step-num">02</div>
+                    <h3 style="margin:0 0 8px;">Explore Floor in 3D</h3>
+                    <p class="subtitle">Switch floors in our Three.js cutaway viewer, inspect parked cars, and check upcoming reserved times.</p>
+                </article>
+                <article class="card nl-tile-primary">
+                    <div class="sp-step-num">03</div>
+                    <h3 style="margin:0 0 8px;">Book &amp; Scan QR Pass</h3>
+                    <p class="subtitle">Reserve your compatible slot, pay securely, and scan your digital QR pass at the facility gate.</p>
+                </article>
+            </div>
+        </section>
     </main>
 
     <script>

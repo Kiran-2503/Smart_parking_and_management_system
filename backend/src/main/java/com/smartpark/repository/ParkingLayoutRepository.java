@@ -50,7 +50,17 @@ public class ParkingLayoutRepository {
                 "       psl.compatible_vehicle_types, psl.status::text AS status, " +
                 "       psl.pos_x, psl.pos_y, psl.pos_z, psl.rotation_y, psl.width, psl.length, " +
                 "       psl.has_ev_charger, psl.charger_connector_type, psl.charging_power_kw, " +
-                "       psl.charging_rate_per_kwh, psl.charger_status, psl.is_accessible, psl.accessibility_notes " +
+                "       psl.charging_rate_per_kwh, psl.charger_status, psl.is_accessible, psl.accessibility_notes, " +
+                "       COALESCE(" +
+                "           (SELECT v.vehicle_type::text FROM public.parking_sessions ps " +
+                "            JOIN public.vehicles v ON v.id = ps.vehicle_id " +
+                "            WHERE ps.slot_id = psl.id AND ps.status = 'ACTIVE' " +
+                "            ORDER BY ps.entry_time DESC LIMIT 1), " +
+                "           (SELECT v.vehicle_type::text FROM public.reservations r " +
+                "            JOIN public.vehicles v ON v.id = r.vehicle_id " +
+                "            WHERE r.slot_id = psl.id AND r.status IN ('CHECKED_IN', 'CONFIRMED') " +
+                "            ORDER BY r.start_time ASC LIMIT 1)" +
+                "       ) AS active_vehicle_type " +
                 "FROM public.parking_sections psec " +
                 "LEFT JOIN public.parking_slots psl ON psl.section_id = psec.id " +
                 "WHERE psec.floor_id = ? " +
@@ -125,6 +135,7 @@ public class ParkingLayoutRepository {
                         slotDto.setChargerStatus(rs.getString("charger_status"));
                         slotDto.setAccessible(rs.getBoolean("is_accessible"));
                         slotDto.setAccessibilityNotes(rs.getString("accessibility_notes"));
+                        slotDto.setActiveVehicleType(rs.getString("active_vehicle_type"));
                         acc.slots.add(slotDto);
                     }
                 }
