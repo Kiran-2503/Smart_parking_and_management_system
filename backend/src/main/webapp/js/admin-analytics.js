@@ -60,8 +60,8 @@
             document.getElementById("kpi-pay").textContent =
                 "INR " + Number(d.totalPaymentVolume).toFixed(2) + " (" + d.paidTransactions + " tx)";
 
-            renderChart("adm-chart-res", "bar", "Reservations", d.reservationTrends, "#101C2C");
-            renderChart("adm-chart-rev", "line", "Revenue (INR)", d.revenueTrends, "#159B91");
+            renderChart("adm-chart-res", "bar", "Reservations", d.reservationTrends, "#c83e1b");
+            renderChart("adm-chart-rev", "line", "Revenue (INR)", d.revenueTrends, "#0f6b5e");
         } catch (err) {
             console.error("[AdminAnalytics] Load failed:", err);
         }

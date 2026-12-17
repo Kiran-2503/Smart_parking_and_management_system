@@ -71,10 +71,10 @@
             document.getElementById("kpi-active-sess").textContent = d.activeSessions;
             document.getElementById("kpi-occupancy").textContent = d.occupancyRatePercent + "% (" + d.availableSlots + "/" + d.totalSlots + " free)";
 
-            renderChart("chart-revenue", "line", "Revenue (INR)", d.dailyRevenue, "#159B91");
-            renderChart("chart-reservations", "bar", "Reservations", d.dailyReservations, "#101C2C");
-            renderChart("chart-peak-hours", "bar", "Entries", d.peakHours, "#F0AD4E");
-            renderChart("chart-payment-methods", "doughnut", "Payments", d.paymentMethods, ["#159B91", "#101C2C", "#F0AD4E", "#778391"]);
+            renderChart("chart-revenue", "line", "Revenue (INR)", d.dailyRevenue, "#0f6b5e");
+            renderChart("chart-reservations", "bar", "Reservations", d.dailyReservations, "#c83e1b");
+            renderChart("chart-peak-hours", "bar", "Entries", d.peakHours, "#e69f00");
+            renderChart("chart-payment-methods", "doughnut", "Payments", d.paymentMethods, ["#0f6b5e", "#c83e1b", "#e69f00", "#1b1917"]);
             renderFacilityTable(d.facilityPerformance || []);
         } catch (err) {
             console.error("[Analytics] Load failed:", err);
@@ -94,7 +94,7 @@
                     label: label,
                     data: (series || []).map(function (i) { return Number(i.value); }),
                     backgroundColor: color,
-                    borderColor: typeof color === "string" ? color : "#159B91",
+                    borderColor: typeof color === "string" ? color : "#0f6b5e",
                     tension: 0.25
                 }]
             },

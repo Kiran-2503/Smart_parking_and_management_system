@@ -40,11 +40,11 @@
                 Discover approved parking facilities on a live map, inspect multi-storey 3D floor layouts with Three.js, reserve compatible slots, and navigate seamlessly with QR digital passes.
             </p>
             <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:26px;">
-                <a href="discover.html" class="btn btn-primary">
+                <a href="discover.html" class="btn btn-accent">
                     <i data-lucide="compass" size="17"></i>
                     <span>Discover Parking</span>
                 </a>
-                <a href="login.html" class="btn btn-outline">
+                <a href="login.html" class="btn btn-primary">
                     <i data-lucide="log-in" size="17"></i>
                     <span>Sign In to Portal</span>
                 </a>
@@ -56,27 +56,27 @@
         </section>
 
         <section class="grid-3 sp-reveal">
-            <article class="card">
-                <span class="badge badge-green" style="margin-bottom:12px;">Customer Experience</span>
-                <h2 class="sp-section-title" style="font-size:1.3rem;margin-bottom:8px;">3D Discovery &amp; Booking</h2>
+            <article class="card nl-tile-primary">
+                <span class="badge" style="margin-bottom:12px;">Customer Experience</span>
+                <h2 class="sp-section-title" style="font-size:1.35rem;margin-bottom:8px;">3D Discovery &amp; Booking</h2>
                 <p class="subtitle">Filter by EV charging, accessibility, and distance. Inspect real-time slot geometry in 3D and receive a verifiable QR pass.</p>
                 <div style="margin-top:16px;">
-                    <a href="discover.html" class="btn btn-outline">Browse Map</a>
+                    <a href="discover.html" class="btn btn-primary">Browse Map</a>
                 </div>
             </article>
 
-            <article class="card">
+            <article class="card nl-tile-secondary">
                 <span class="badge" style="margin-bottom:12px;">Facility Owners</span>
-                <h2 class="sp-section-title" style="font-size:1.3rem;margin-bottom:8px;">Structure &amp; QR Gate Control</h2>
+                <h2 class="sp-section-title" style="font-size:1.35rem;margin-bottom:8px;">Structure &amp; QR Gate Control</h2>
                 <p class="subtitle">Manage buildings, floors, sections, and 3D slot coordinates, scan customer QR passes at entry/exit, and track revenue analytics.</p>
                 <div style="margin-top:16px;">
                     <a href="login.html" class="btn btn-outline">Owner Sign In</a>
                 </div>
             </article>
 
-            <article class="card">
+            <article class="card nl-tile-accent">
                 <span class="badge" style="margin-bottom:12px;">Platform Status</span>
-                <h2 class="sp-section-title" style="font-size:1.3rem;margin-bottom:8px;">Live Backend Telemetry</h2>
+                <h2 class="sp-section-title" style="font-size:1.35rem;margin-bottom:8px;">Live Backend Telemetry</h2>
                 <p class="subtitle">Powered by Java 21 Servlets, HikariCP, Supabase PostgreSQL, and Three.js spatial rendering.</p>
                 <div style="margin-top:16px;">
                     <a href="<%= request.getContextPath() %>/api/health" class="btn btn-outline sp-mono">/api/health</a>
