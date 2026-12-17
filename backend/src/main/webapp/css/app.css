@@ -22,6 +22,10 @@
     --color-secondary-light: #e3f4f1;
     --color-accent: #e69f00;
     --color-accent-light: #fef4d6;
+    --color-cobalt: #1d4ed8;
+    --color-cobalt-light: #dbeafe;
+    --color-coral: #ea580c;
+    --color-coral-light: #ffedd5;
 
     /* Neutrals (Warm Chalk & Charcoal Ink) */
     --bg: #fbf6ec;
@@ -85,6 +89,13 @@ body {
     font-family: var(--font-sans);
     font-variant-numeric: tabular-nums;
     background-color: var(--bg);
+    background-image:
+        radial-gradient(circle at 8% 10%, rgba(230, 159, 0, 0.14) 0%, transparent 38%),
+        radial-gradient(circle at 92% 14%, rgba(15, 107, 94, 0.12) 0%, transparent 40%),
+        radial-gradient(circle at 50% 95%, rgba(200, 62, 27, 0.08) 0%, transparent 42%),
+        radial-gradient(rgba(27, 25, 23, 0.07) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 100% 100%, 22px 22px;
+    background-attachment: fixed;
     color: var(--text);
     min-block-size: 100dvh;
     display: flex;
@@ -441,31 +452,48 @@ h1, h2, h3, h4, .sp-display-title, .sp-section-title {
 
 /* NammaLocal Signboard Tile Color Variants */
 .nl-tile-primary {
-    background-color: var(--color-primary-light) !important;
+    background: linear-gradient(155deg, #fffdf8 0%, var(--color-primary-light) 100%) !important;
+    border-top: 5px solid var(--color-primary) !important;
 }
 
 .nl-tile-secondary {
-    background-color: var(--color-secondary-light) !important;
+    background: linear-gradient(155deg, #fffdf8 0%, var(--color-secondary-light) 100%) !important;
+    border-top: 5px solid var(--color-secondary) !important;
 }
 
 .nl-tile-accent {
-    background-color: var(--color-accent-light) !important;
+    background: linear-gradient(155deg, #fffdf8 0%, var(--color-accent-light) 100%) !important;
+    border-top: 5px solid var(--color-accent) !important;
 }
 
-/* Automatically alternate KPI stat cards in grids */
-.grid-3 > .card:has(.stat-label):nth-child(3n+1),
-#owner-stats > .card:nth-child(3n+1) {
-    background-color: var(--color-accent-light);
+.nl-tile-blue {
+    background: linear-gradient(155deg, #fffdf8 0%, var(--color-cobalt-light) 100%) !important;
+    border-top: 5px solid var(--color-cobalt) !important;
 }
 
-.grid-3 > .card:has(.stat-label):nth-child(3n+2),
-#owner-stats > .card:nth-child(3n+2) {
-    background-color: var(--color-secondary-light);
+/* Automatically alternate colourful KPI stat cards in grids */
+.grid-3 > .card:has(.stat-label):nth-child(4n+1),
+#owner-stats > .card:nth-child(4n+1) {
+    background: linear-gradient(155deg, #fffdf8 0%, var(--color-accent-light) 100%);
+    border-top: 5px solid var(--color-accent);
 }
 
-.grid-3 > .card:has(.stat-label):nth-child(3n+3),
-#owner-stats > .card:nth-child(3n+3) {
-    background-color: var(--color-primary-light);
+.grid-3 > .card:has(.stat-label):nth-child(4n+2),
+#owner-stats > .card:nth-child(4n+2) {
+    background: linear-gradient(155deg, #fffdf8 0%, var(--color-secondary-light) 100%);
+    border-top: 5px solid var(--color-secondary);
+}
+
+.grid-3 > .card:has(.stat-label):nth-child(4n+3),
+#owner-stats > .card:nth-child(4n+3) {
+    background: linear-gradient(155deg, #fffdf8 0%, var(--color-primary-light) 100%);
+    border-top: 5px solid var(--color-primary);
+}
+
+.grid-3 > .card:has(.stat-label):nth-child(4n+4),
+#owner-stats > .card:nth-child(4n+4) {
+    background: linear-gradient(155deg, #fffdf8 0%, var(--color-cobalt-light) 100%);
+    border-top: 5px solid var(--color-cobalt);
 }
 
 .hero-card {
@@ -481,7 +509,75 @@ h1, h2, h3, h4, .sp-display-title, .sp-section-title {
 
 .hero-card.sp-hero-dark {
     background-color: var(--color-secondary);
+    background-image:
+        radial-gradient(circle at 88% 18%, rgba(230, 159, 0, 0.28) 0%, transparent 45%),
+        radial-gradient(circle at 12% 85%, rgba(200, 62, 27, 0.22) 0%, transparent 42%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 34px 34px, 34px 34px;
     color: var(--text-on-dark);
+}
+
+/* Interactive 3D Garage Preview Container */
+.sp-vehicle-3d-stage {
+    position: relative;
+    width: 100%;
+    height: 300px;
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    background: radial-gradient(circle at 50% 40%, #27323f 0%, #15191f 100%);
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+}
+
+.sp-vehicle-3d-hud {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    pointer-events: none;
+}
+
+.sp-vehicle-3d-pill {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: var(--radius-sm);
+    border: 2px solid #1b1917;
+    background: var(--color-accent);
+    color: #1b1917;
+    font-size: 0.76rem;
+    font-weight: 800;
+    box-shadow: 2px 2px 0 #1b1917;
+}
+
+.sp-vehicle-3d-btn {
+    pointer-events: auto;
+    padding: 5px 10px;
+    border-radius: var(--radius-sm);
+    border: 2px solid #1b1917;
+    background: #fffdf8;
+    color: #1b1917;
+    font-size: 0.76rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 2px 2px 0 #1b1917;
+}
+
+.sp-vehicle-3d-btn:hover {
+    background: var(--color-accent-light);
+}
+
+.facility-card.is-selected {
+    background: var(--color-accent-light);
+    border-color: var(--color-primary);
+    box-shadow: var(--shadow-md);
 }
 
 .hero-card h1 {

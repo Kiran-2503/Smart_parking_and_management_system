@@ -471,17 +471,18 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
             const edgeMat = new THREE.LineBasicMaterial({ color: 0xd8dee9, transparent: true, opacity: 0.55 });
             slotMesh.add(new THREE.LineSegments(edges, edgeMat));
 
-            // Stylized vehicle silhouette for OCCUPIED slots
-            if (s.status === "OCCUPIED") {
-                const carGroup = createStylizedVehicle(width * 0.72, length * 0.74);
+            // Detailed 3D vehicle for OCCUPIED (parked) and RESERVED slots
+            const hasCar = s.status === "OCCUPIED" || s.status === "RESERVED";
+            if (hasCar) {
+                const carGroup = createStylizedVehicle(width * 0.74, length * 0.76, s.status, s.slotNumber);
                 carGroup.position.set(0, 0.08, 0);
                 slotMesh.add(carGroup);
             }
 
             // Crisp label showing slotNumber and slotType
             const labelText = s.slotNumber + " • " + s.slotType;
-            const labelSprite = createLabelSprite(labelText, "#eef1f4", "rgba(20,23,28,0.82)");
-            labelSprite.position.set(0, s.status === "OCCUPIED" ? 1.55 : 0.65, 0);
+            const labelSprite = createLabelSprite(labelText, "#eef1f4", "rgba(20,23,28,0.86)");
+            labelSprite.position.set(0, hasCar ? 1.75 : 0.65, 0);
             labelSprite.scale.set(2.4, 0.6, 1);
             slotMesh.add(labelSprite);
 
@@ -495,20 +496,82 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
         resetCamera();
     }
 
-    function createStylizedVehicle(carWidth, carLength) {
+    function createStylizedVehicle(carWidth, carLength, status, slotLabel) {
         const group = new THREE.Group();
-        const bodyMat = new THREE.MeshStandardMaterial({ color: 0x8b949e, roughness: 0.4, metalness: 0.35 });
-        const cabinMat = new THREE.MeshStandardMaterial({ color: 0x2e3440, roughness: 0.3, metalness: 0.5 });
+        const carPalette = [0xc83e1b, 0x0f6b5e, 0x2563eb, 0xe69f00, 0xe5e7eb, 0xd97706];
+        let hash = 0;
+        const seed = String(slotLabel || "A1");
+        for (let i = 0; i < seed.length; i++) {
+            hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
+        }
+        const paintColor = status === "RESERVED" ? 0xe69f00 : carPalette[hash % carPalette.length];
+        const isReserved = status === "RESERVED";
 
-        const bodyGeo = new THREE.BoxGeometry(carWidth, 0.55, carLength);
+        const bodyMat = new THREE.MeshStandardMaterial({
+            color: paintColor,
+            roughness: 0.32,
+            metalness: 0.45,
+            transparent: isReserved,
+            opacity: isReserved ? 0.78 : 1.0
+        });
+        const glassMat = new THREE.MeshStandardMaterial({
+            color: 0x16202a,
+            roughness: 0.15,
+            metalness: 0.8,
+            transparent: isReserved,
+            opacity: isReserved ? 0.78 : 1.0
+        });
+        const wheelMat = new THREE.MeshStandardMaterial({ color: 0x111317, roughness: 0.85, metalness: 0.2 });
+        const rimMat = new THREE.MeshStandardMaterial({ color: 0xd1d5db, roughness: 0.3, metalness: 0.75 });
+        const headlightMat = new THREE.MeshStandardMaterial({ color: 0xfff7cc, emissive: 0xffe484, emissiveIntensity: 0.75 });
+        const taillightMat = new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xdc2626, emissiveIntensity: 0.75 });
+
+        // Lower chassis
+        const bodyGeo = new THREE.BoxGeometry(carWidth, 0.46, carLength);
         const bodyMesh = new THREE.Mesh(bodyGeo, bodyMat);
-        bodyMesh.position.y = 0.32;
+        bodyMesh.position.y = 0.36;
         group.add(bodyMesh);
 
-        const cabinGeo = new THREE.BoxGeometry(carWidth * 0.82, 0.42, carLength * 0.52);
-        const cabinMesh = new THREE.Mesh(cabinGeo, cabinMat);
-        cabinMesh.position.set(0, 0.76, -carLength * 0.05);
+        // Upper cabin
+        const cabinGeo = new THREE.BoxGeometry(carWidth * 0.82, 0.4, carLength * 0.52);
+        const cabinMesh = new THREE.Mesh(cabinGeo, glassMat);
+        cabinMesh.position.set(0, 0.76, -carLength * 0.04);
         group.add(cabinMesh);
+
+        // Roof cap
+        const roofGeo = new THREE.BoxGeometry(carWidth * 0.76, 0.06, carLength * 0.42);
+        const roofMesh = new THREE.Mesh(roofGeo, bodyMat);
+        roofMesh.position.set(0, 0.97, -carLength * 0.04);
+        group.add(roofMesh);
+
+        // 4 Wheels + Rims
+        const wheelGeo = new THREE.CylinderGeometry(0.22, 0.22, 0.14, 16);
+        wheelGeo.rotateZ(Math.PI / 2);
+        const rimGeo = new THREE.CylinderGeometry(0.12, 0.12, 0.15, 12);
+        rimGeo.rotateZ(Math.PI / 2);
+        const wx = carWidth * 0.48;
+        const wz = carLength * 0.31;
+        [[-wx, wz], [wx, wz], [-wx, -wz], [wx, -wz]].forEach(function (pos) {
+            const wheel = new THREE.Mesh(wheelGeo, wheelMat);
+            wheel.position.set(pos[0], 0.22, pos[1]);
+            group.add(wheel);
+
+            const rim = new THREE.Mesh(rimGeo, rimMat);
+            rim.position.set(pos[0], 0.22, pos[1]);
+            group.add(rim);
+        });
+
+        // Headlights (front +Z) & Taillights (rear -Z)
+        const lightGeo = new THREE.BoxGeometry(carWidth * 0.22, 0.1, 0.05);
+        [-carWidth * 0.3, carWidth * 0.3].forEach(function (lx) {
+            const hl = new THREE.Mesh(lightGeo, headlightMat);
+            hl.position.set(lx, 0.38, carLength * 0.5 + 0.01);
+            group.add(hl);
+
+            const tl = new THREE.Mesh(lightGeo, taillightMat);
+            tl.position.set(lx, 0.38, -carLength * 0.5 - 0.01);
+            group.add(tl);
+        });
 
         return group;
     }

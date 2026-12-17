@@ -32,8 +32,29 @@
         await loadVehicles();
     });
 
+    function syncPreviewFromForm() {
+        if (!window.SmartParkVehicle3D) return;
+        const reg = document.getElementById("veh-reg").value.trim();
+        const type = document.getElementById("veh-type").value;
+        const color = document.getElementById("veh-color").value.trim();
+        const isEv = document.getElementById("veh-ev").checked;
+        window.SmartParkVehicle3D.update({
+            vehicleType: type,
+            color: color || "Teal",
+            isEv: isEv,
+            label: reg || type
+        });
+    }
+
     function bindForm() {
         document.getElementById("cancel-vehicle-edit-btn").addEventListener("click", resetForm);
+
+        ["veh-reg", "veh-type", "veh-color", "veh-ev"].forEach(function (id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.addEventListener("input", syncPreviewFromForm);
+            el.addEventListener("change", syncPreviewFromForm);
+        });
 
         document.getElementById("vehicle-form").addEventListener("submit", async function (e) {
             e.preventDefault();
@@ -73,6 +94,15 @@
             const data = await window.SmartParkApi.listVehicles(authState.session.access_token);
             vehicles = data.items || [];
             renderVehicles();
+            if (vehicles.length > 0 && window.SmartParkVehicle3D) {
+                const featured = vehicles.find(function (item) { return item.isDefault; }) || vehicles[0];
+                window.SmartParkVehicle3D.update({
+                    vehicleType: featured.vehicleType,
+                    color: featured.color || "Teal",
+                    isEv: Boolean(featured.isEv),
+                    label: featured.registrationNumber
+                });
+            }
         } catch (err) {
             console.error("[Vehicles] Load failed:", err);
             listEl.innerHTML = '<div class="error-state" style="grid-column:1 / -1;">Unable to load vehicles.</div>';
@@ -108,6 +138,7 @@
                 '    </div>' +
                 '  </div>' +
                 '  <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">' +
+                '    <button type="button" class="btn btn-accent preview-veh-btn" data-id="' + escapeHtml(v.id) + '">View in 3D</button>' +
                      (!v.isDefault
                          ? '<button type="button" class="btn btn-outline def-veh-btn" data-id="' + escapeHtml(v.id) + '">Set Default</button>'
                          : '') +
@@ -119,6 +150,20 @@
         }).join("");
 
         if (window.lucide) window.lucide.createIcons();
+
+        listEl.querySelectorAll(".preview-veh-btn").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+                const v = vehicles.find(function (item) { return item.id === btn.getAttribute("data-id"); });
+                if (v && window.SmartParkVehicle3D) {
+                    window.SmartParkVehicle3D.update({
+                        vehicleType: v.vehicleType,
+                        color: v.color || "Teal",
+                        isEv: Boolean(v.isEv),
+                        label: v.registrationNumber
+                    });
+                }
+            });
+        });
 
         listEl.querySelectorAll(".def-veh-btn").forEach(function (btn) {
             btn.addEventListener("click", async function () {
@@ -163,6 +208,7 @@
         document.getElementById("veh-color").value = v.color || "";
         document.getElementById("veh-ev").checked = Boolean(v.isEv);
         document.getElementById("veh-default").checked = Boolean(v.isDefault);
+        syncPreviewFromForm();
     }
 
     function resetForm() {
