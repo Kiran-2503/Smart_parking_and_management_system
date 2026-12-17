@@ -58,7 +58,7 @@ public class ParkingLayoutRepository {
                 "            ORDER BY ps.entry_time DESC LIMIT 1), " +
                 "           (SELECT v.vehicle_type::text FROM public.reservations r " +
                 "            JOIN public.vehicles v ON v.id = r.vehicle_id " +
-                "            WHERE r.slot_id = psl.id AND r.status IN ('CHECKED_IN', 'CONFIRMED') " +
+                "            WHERE r.slot_id = psl.id AND r.status = 'CONFIRMED' " +
                 "            ORDER BY r.start_time ASC LIMIT 1)" +
                 "       ) AS active_vehicle_type " +
                 "FROM public.parking_sections psec " +
